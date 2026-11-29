@@ -70,6 +70,8 @@ Soft delete is a proposal for Suggest, and applies immediately when that credent
 | `ih_propose_principle_adoption` | suggest or edit | `{principleId, action: adopt\|stop, mode?, productId?}`. Adopt or stop on this product. See below |
 | `ih_list_principle_conflicts` | read | `{unresolved?, productId?}`. Conflicts for this product and the tenant. See below |
 | `ih_propose_principle_conflict` | suggest or edit | `{principleA, principleB, priorityPrincipleId?, reason?, mode?, productId?}`. See below |
+| `ih_list_principle_playbooks` | read | `{productId?}`. Named playbooks on this product and the living principles each holds. See below |
+| `ih_propose_principle_playbook` | suggest or edit | `{action: create\|rename\|delete\|add\|remove, name?, playbookId?, principleIds?, principleId?, mode?, productId?}`. See below |
 | `ih_record_development_phase_event` | delivery:write | `{requirement, phase, sourceId?, requester?, evidenceUrl?, occurredAt?, productId?}`. Append one development-phase event. Direct, not a proposal. The developer skill records `phase: "design_ready"` at handoff, then `implementation_started`, `implementation_complete`, `merged_to_main`, and `deploy_completed` while implementing, and a status assessment after shipping |
 | `ih_get_revision_status` | read | `{id, productId?}`. Per revision: derived completeness and coverage, the latest assessment or null, and `differs`, `completenessDiffers`, `coverageDiffers`, `completenessComment`, `coverageComment`. REST: `GET /api/requirements/{id}/revision-status` |
 | `ih_record_confirmation_review` | status:write | See below. Direct. Do not pass `mode` |
@@ -131,6 +133,36 @@ Conflicts recorded for this product and the tenant. Read. `unresolved` true retu
 | `productId` | Granted product |
 
 Mark two principles as conflicting, or record which one takes priority. `principleA` and `principleB` are human ids or uuids. They are stored in uuid order, so A,B and B,A are the same pair. `priorityPrincipleId` is optional and must be one of the pair. `reason` is required when a priority is set. `mode` defaults to `suggest`. `suggest` or `propose` files one Review proposal with `targetType` `principle_conflict`. Accept applies it. `mode` `edit` writes the row when this product is in `editDirectlyProductIds` or the credential has edit scope, and is **403** without that grant. A second live mark of the same pair is **409**.
+
+## Playbooks
+
+A playbook is a named group of principles on one product. Membership is not adoption: `ih_propose_principle_adoption` still adopts or stops one principle at a time, and those calls do not change a playbook. A still-pending (unapproved) principle cannot be added or used to create a playbook; that is **422**. Propose the add after the principle is accepted. Agent credentials are typically propose-only, so pass `mode` `suggest` (the default).
+
+### List playbooks
+
+`ih_list_principle_playbooks`. Read.
+
+| Argument | Value |
+| --- | --- |
+| `productId` | Granted product |
+
+Named playbooks of principles on this product. Read. Each playbook has a name and the living principles it holds, in position order. A principle can sit in more than one playbook. Adoption does not change a playbook. An obsoleted, deleted, or reclassified principle is left off the list and the playbook stays.
+
+### Propose a playbook change
+
+`ih_propose_principle_playbook`. Suggest or edit.
+
+| Argument | Value |
+| --- | --- |
+| `action` | Required. `create`, `rename`, `delete`, `add`, or `remove` |
+| `name` | Playbook name. Required for create and rename. Trimmed, at most 255 characters |
+| `playbookId` | Playbook uuid. Required for rename, delete, add, and remove |
+| `principleIds` | Principles for create. Uuids or PRN human ids. At least one |
+| `principleId` | Principle uuid or PRN human id. Required for add and remove |
+| `mode` | `suggest`, `propose`, or `edit`. Defaults to `suggest` |
+| `productId` | Granted product |
+
+Create, rename, delete, or change the principles in a playbook. `mode` defaults to `suggest`. `suggest` or `propose` files one Review proposal with `targetType` `principle_playbook`. Accept applies it. `mode` `edit` writes the rows when this product is in `editDirectlyProductIds` or the credential has edit scope, and is **403** without that grant. `create` needs `name` and `principleIds` (at least one). `rename` needs `playbookId` and `name`. `delete` needs `playbookId`. `add` and `remove` need `playbookId` and `principleId`. A playbook holds at least one principle. Removing the last one is **422**. Delete and remove set `removed_at` and do not change the principle, its revisions, or its links. A duplicate live name is **409**. A principle already in the playbook is **409**. Only a living, accepted principle (`proposed` or `approved`) recorded in this product can be added; a still-pending (`unapproved`) principle is **422**.
 
 ## Confirmation review
 

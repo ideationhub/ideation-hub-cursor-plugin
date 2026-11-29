@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-11-29)
+
+- A playbook is a named group of principles on one product. It is not a requirement type. Membership is not adoption.
+- REST routes under `/api/products/{productId}/principles/playbooks` list, read, create, rename, and delete playbooks, and add or remove principles.
+- MCP catalog: `ih_list_principle_playbooks` and `ih_propose_principle_playbook` (`create`, `rename`, `delete`, `add`, `remove`). Mode defaults to suggest. A still-pending (unapproved) principle cannot be added.
+
 ## 1.1.0 (2026-11-27)
 
 - Principle (`PRN-NNN`) is a record type. It is the broadest record in the specificity order.
