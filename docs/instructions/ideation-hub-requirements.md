@@ -8,7 +8,7 @@ Regenerate with `node scripts/build-instructions.mjs`.
 name: ideation-hub-requirements-agent
 description: Requirements skill of the Ideation Hub plugin. Use when asked to write, revise, trace, or structure Business Needs, User Profiles, User Needs, and Product Requirements, or to retrieve requirements for an objective. Proposes changes for human review. Uses the Ideation Hub platform skill for the schema, REST API, and MCP tools.
 metadata:
-  version: "1.7.2"
+  version: "1.7.3"
 ---
 
 # Ideation Hub — Requirements
@@ -103,10 +103,18 @@ After proposing, tell the issuer in one short message:
 - **Limit each body to that requirement's purpose.** On a new requirement or a revision, include only the detail that states that requirement. Omit background and explanatory subject detail that is not needed to state it. A separate capability belongs in its own traced requirement.
   - Example of this rule, not a change to a living record: a requirement whose purpose is an optional per-project STPA layer states that per-project on/off capability. It does not enumerate what the STPA layer contains or explain STPA.
 - **Plain, unambiguous sentences (every type).** A newcomer should understand each title and body on first read. Name a clear subject that exists in the product, with an accurate verb (a permission declares; it does not decide). No jargon, coined phrases, or internal shorthand (e.g. "no silent living writes"). Do not use words with more than one meaning. When drafting or revising, reread the text, check that nothing can be read more than one way, and rewrite any ambiguous term so it has the one intended meaning. Keep sentences short and state the point first; put any list after it instead of packing many items into one sentence. Run the editor pass in §4 step 5. Stay concise.
+
+### Titles
+
+Above all, a title must be intuitive, understandable, and high-level.
+
+- Aim for about eight words; try to stay under ten, but there is no hard maximum.
+- Do not specify details in the title; include those in the body instead.
 - **Titles never name a User Profile or role** (for example "Agents …", "Product Owner can …", "Developers …"). The trace from the Product Requirement up to its User Need, and from there to the Profile, already carries who it is for. Write the title as the capability itself.
 - **Titles state what the Product does**, starting with an action verb ("Show …", "Record …", "Search …"). Do not use a bare noun phrase naming a concept or metric, where words like "lead time" could read as a noun or a verb.
   - Avoid: "Lead time and its trend for each Product Requirement"
   - Prefer: "Show lead time and its trend for each Product Requirement"
+
 - A PRD states only **WHAT the product must do**, concisely. A checker can pass/fail it without the linked UN.
 - No who / why / role / purpose / outcome — the TraceLinks up to the UN carry that.
 - No component counts, UI surfaces (pages, dialogs, controls), implementation shape, or design/engineering decisions.
@@ -167,7 +175,7 @@ Safety, reliability, or hazard analysis follows an iterative STPA workflow kept 
 
 ## Changelog
 
-Current: 1.7.2 (2026-11-28) — Refer to another requirement with a Markdown link whose text is the target's human ID and whose address is its in-app uuid path; this is the one allowed form of an ID in a body; TraceLinks still record the relationship. 1.7.1 (2026-11-27) — The schema pointer no longer says there are four link types. Principle (`PRN`) and `respects` are defined in the platform schema. Full history: `references/changelog.md`.
+Current: 1.7.3 (2026-11-29) — Titles must be intuitive, understandable, and high-level; aim for about eight words, try to stay under ten with no hard maximum; do not specify details in the title. 1.7.2 (2026-11-28) — Refer to another requirement with a Markdown link whose text is the target's human ID and whose address is its in-app uuid path; this is the one allowed form of an ID in a body; TraceLinks still record the relationship. Full history: `references/changelog.md`.
 
 # Source: references/changelog.md
 
@@ -214,6 +222,7 @@ Current: 1.7.2 (2026-11-28) — Refer to another requirement with a Markdown lin
 - 1.6.2 (2026-11-19) — Extend before you add: amend an existing Product Requirement that covers the same subject; create a new one only when the capability has its own rules or lifecycle; fold overlapping requirements and propose the absorbed one obsolete.
 - 1.6.3 (2026-11-21) — A User Need states only what the user needs to accomplish; it must not state what the user does not want, or what the user should not have to do.
 - 1.6.4 (2026-11-21) — A User Need opens with the objective as a verb phrase, never "Ability to"; it states only one objective and does not bundle an enabling action into the same need.
+- 1.7.3 (2026-11-29) — Titles: a title must be intuitive, understandable, and high-level; aim for about eight words and try to stay under ten with no hard maximum; do not specify details in the title, include those in the body instead.
 - 1.7.2 (2026-11-28) — Writing rules: refer to another requirement with a Markdown link whose text is the target's human ID (for example `[PRD-123](/products/<product uuid>/docs/<type slug>/<requirement uuid>)`). This is the one allowed form of an ID in a body. Do not use a bare ID or the title as the link text. TraceLinks still record the relationship.
 - 1.7.1 (2026-11-27) — The schema pointer no longer says there are four link types. Principle (`PRN`) and `respects` are defined in the platform schema.
 - 1.7.0 (2026-11-22) — Schema, REST, and the MCP catalog moved to the Ideation Hub platform plugin (`plugins/ideation-hub-platform`). This plugin keeps the authoring workflow and rubrics and points at that plugin. `references/rest-api.md` is now a pointer.
