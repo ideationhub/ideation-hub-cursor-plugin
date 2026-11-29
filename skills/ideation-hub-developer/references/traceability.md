@@ -8,7 +8,7 @@ Link type names, stored direction, allowed pairs, revision pins, and how to file
 - `../../ideation-hub-platform/references/mcp.md`
 - `../../ideation-hub-platform/references/rest-api.md`
 
-This skill does not create `addresses` or `respects` links. A missing or wrong User Need link is proposed through the requirements skill's authoring workflow (`implementation.md`), not written here. A Principle (`PRN`) is the broadest record. `respects` runs from a requirement to a Principle and is shown the other way as Respected by. Applicable principles are `ih_list_applicable_principles` in the platform catalog. Tenant-wide adoption is done by a human tenant admin in the web app, not through MCP.
+This skill does not create `addresses` or `respects` links. During design, a missing or wrong User Need link is proposed through the requirements skill's authoring workflow (`implementation.md`), not written here. During implementation, flag it to the user and continue; do not propose the link. A Principle (`PRN`) is the broadest record. `respects` runs from a requirement to a Principle and is shown the other way as Respected by. Applicable principles are `ih_list_applicable_principles` in the platform catalog. Tenant-wide adoption is done by a human tenant admin in the web app, not through MCP.
 
 Check direction yourself before every link, using the platform schema. Never create a link the table below does not allow.
 
@@ -21,7 +21,7 @@ Check direction yourself before every link, using the platform schema. Never cre
 | A decision shapes an element | `SD(decision) refined_by SD` or `SD(decision) refined_by CD` |
 | A component belongs to a system or container | `SD realized_by CD` |
 | A sub-component, interface or data model details a component | `CD refined_by CD` |
-| An implementation delivers a component or system | `CD realized_by IMPL`, or `SD realized_by IMPL` when there is no CD. Record it as `SKILL.md` (Implementation) describes when this skill is asked to implement |
+| An implementation delivers a component or system | `CD realized_by IMPL`, or `SD realized_by IMPL` when there is no CD. When this skill is asked to implement, record implementation state as `SKILL.md` (Implementation) describes, not by filing an IMPL proposal |
 
 <!-- Test-link rule: the single place this skill states it. Change only this line if the rule changes. -->
 **Test links:** a design is verified by `SD checked_by VER`, `CD checked_by VER` or `CD checked_by UT`. Verification Tests (VER) check Product Requirements, designs and implementations; Validation Tests (VT) check User Needs and Business Needs, so a design is never `checked_by` a VT.

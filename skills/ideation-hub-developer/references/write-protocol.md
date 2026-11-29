@@ -6,11 +6,11 @@ How a credential turns a write into a proposal or a living change, the tool argu
 - `../../ideation-hub-platform/references/rest-api.md` — the same operations over REST
 - `../../ideation-hub-requirements-agent/SKILL.md` — authoring workflow, when a requirement's wording must change
 
-This file is the extra rule for design and implementation writes.
+This file is the extra rule for design writes. Implementation state is recorded directly, as `SKILL.md` and `implementation.md` describe, not as a proposal.
 
 ## Rule: always suggest
 
-Pass `mode: "suggest"` on every design or implementation write (`ih_propose_requirement`, `ih_propose_edit`, `ih_propose_bulk_push`, `ih_link_requirements`, `ih_unlink_requirements`, `ih_lifecycle_action`). Use `mode: "edit"` only when the user, in this conversation, explicitly asks for a direct write to a named product, and `directEdit` is true for it. Repeat back what will change before doing it.
+Pass `mode: "suggest"` on every design write (`ih_propose_requirement`, `ih_propose_edit`, `ih_propose_bulk_push`, `ih_link_requirements`, `ih_unlink_requirements`, `ih_lifecycle_action`). Use `mode: "edit"` only when the user, in this conversation, explicitly asks for a direct write to a named product, and `directEdit` is true for it. Repeat back what will change before doing it. Do not file an Implementation (IMPL) or a test record as a proposal while implementing.
 
 Never call `ih_create_requirement`, `ih_update_requirement` or `ih_set_tags`.
 
@@ -62,7 +62,7 @@ To withdraw your own pending proposal, use `withdraw_proposal` with the **propos
 
 At handoff, call `ih_record_development_phase_event` with `phase: "design_ready"` for each in-scope Product Requirement, with `evidenceUrl` set to the design's Review URL or record URL if you have one. The tool is in the platform `mcp.md`. This use of it is a direct, append-only write; it is not requirement content, and retries with the same arguments return the same event. It requires `delivery:write`. On 403, tell the user: "This credential cannot record development-phase events (it lacks delivery:write), so 'design ready' was not recorded." Then continue. Do not try other tools or credentials.
 
-Confirmation reviews and status assessments are also direct writes. They are not design writes and they are not proposals. The calls are in the platform `mcp.md`. When to use them, and how to judge, is `assessment.md` only. They require `status:write`, and that permission never changes a title, body, or trace link. On 403, tell the user the credential lacks `status:write` and continue. Do not try other tools or credentials.
+Confirmation reviews and status assessments are also direct writes. They are not design writes and they are not proposals. The calls are in the platform `mcp.md`. While implementing, record implementation completeness on each Product Requirement you work on with `ih_record_status_assessment`, as `implementation.md` describes. When assessing, and after shipping, how to judge is `assessment.md` only. They require `status:write`, and that permission never changes a title, body, or trace link. On 403, tell the user the credential lacks `status:write` and continue. Do not try other tools or credentials.
 
 ## What this skill will and will not do
 
@@ -71,7 +71,8 @@ Permission and outcome meanings are in the platform `mcp.md`. This is the behavi
 | Action | What this skill does |
 | --- | --- |
 | Read, search, validate, dry run | allowed |
-| New SD/CD/UXD, IMPL, or test link | proposal (`mode: "suggest"`) |
+| New SD/CD/UXD, or a design test link | proposal (`mode: "suggest"`) |
+| Implementation completeness on a Product Requirement | direct, with `ih_record_status_assessment` as `implementation.md` describes; 403 without `status:write` |
 | Change a pending design | amend its proposal |
 | Change an accepted design | edit proposal, after confirmation; direct only on an explicit request |
 | Change a requirement (BN/UN/PRD) or a test's wording | not done here; hand it to the requirements skill |

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.4 (2026-11-29) — beta
+
+- Align implementation guidance with PRD-182. Record implementation state directly with `ih_record_status_assessment` (`fully_implemented` or `partially_implemented` on the Product Requirement, plus `testCoverage` as `assessment.md` describes). Do not file an Implementation (IMPL) or a test record as a proposal while implementing. Design writes (SD, CD, UXD) stay proposals.
+- A missing or conflicting upward trace no longer stops implementation: flag it to the user and continue. Do not propose a trace link or wording change during implementation. Design still flags and proposes through the requirements workflow.
+- Follow every applicable Principle: those the requirement traces to (`respects`) and those adopted by the product or tenant (`ih_list_applicable_principles`). Technology choices still must not invent a language, framework, platform, cloud, or vendor; ask the human when no Principle covers that choice.
+- There is no supported way to set implementation completeness on a verification test. Those records have `testPath` and `lastResult` only.
+- `skills/ideation-hub-system-design/SKILL.md` metadata version tracks this release.
+
+
 ## 0.5.3 (2026-11-28) — beta
 
 - When you start implementing a requirement, record `phase: "implementation_started"` with `ih_record_development_phase_event` (`delivery:write`, no requester). The skill already records `implementation_complete`, `merged_to_main`, `deploy_completed`, and a status assessment after shipping.
