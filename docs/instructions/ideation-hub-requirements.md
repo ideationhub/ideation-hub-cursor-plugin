@@ -8,7 +8,7 @@ Regenerate with `node scripts/build-instructions.mjs`.
 name: ideation-hub-requirements-agent
 description: Requirements skill of the Ideation Hub plugin. Use when asked to write, revise, trace, or structure Business Needs, User Profiles, User Needs, and Product Requirements, or to retrieve requirements for an objective. Proposes changes for human review. Uses the Ideation Hub platform skill for the schema, REST API, and MCP tools.
 metadata:
-  version: "1.7.8"
+  version: "1.7.9"
 ---
 
 # Ideation Hub — Requirements
@@ -33,6 +33,11 @@ Read `schema.md` in the platform skill before you create or link a record. It de
 
 **Profile capability rule (authoring):** a proposed Profile that is really one capability (for example "issues scoped agent credentials") is not a Profile. Propose that capability as a Product Requirement that traces to a User Need of an existing Profile, not to the Profile itself. A one-to-one trace needs an explicit stated reason.
 
+## Playbooks
+
+A playbook is a named group of principles on a product. It is a way to collect related principles; it is not a requirement type. A principle can sit in more than one playbook. Membership is not adoption: principles are adopted one at a time, and adopting or stopping a principle does not change its playbooks.
+
+When proposing a new principle, list existing playbooks with `ih_list_principle_playbooks` and consider whether the principle belongs in one. A still-pending (unapproved) principle cannot be added. After the principle is accepted, propose the add with `ih_propose_principle_playbook` (`action` `add`) in suggest mode. Tool arguments and REST routes are in the platform skill.
 
 ## Reference files (load only when the task needs them)
 
@@ -185,7 +190,7 @@ Safety, reliability, or hazard analysis follows an iterative STPA workflow kept 
 
 ## Changelog
 
-Current: 1.7.8 (2026-11-29) — Each verification test definition contains exactly one verification test; split further tests into separate definitions traced to the same requirement. When a test has more than one step, use a numbered list for chronological steps and a bulleted list only when order does not matter. 1.7.7 (2026-11-29) — The relative pronoun rule and the "of" versus "for" rule state that they cover all requirement text, not only titles. 1.7.6 (2026-11-29) — Use "of" for belonging, part, or makeup and "for" for purpose or benefit. 1.7.5 (2026-11-29) — Structure titles and sentences so that no relative pronoun is needed when possible; when one is needed, always include it. 1.7.4 (2026-11-29) — Keep relative pronouns ("that", "which", "who") in titles and bodies, even where casual English drops them, so each sentence parses on first read. 1.7.3 (2026-11-29) — Titles must be intuitive, understandable, and high-level; aim for about eight words, try to stay under ten with no hard maximum; do not specify details in the title. 1.7.2 (2026-11-28) — Refer to another requirement with a Markdown link whose text is the target's human ID and whose address is its in-app uuid path; this is the one allowed form of an ID in a body; TraceLinks still record the relationship. Full history: `references/changelog.md`.
+Current: 1.7.9 (2026-11-29) — Playbooks: a named group of principles; when proposing a new principle, look for an existing playbook it belongs in and, after the principle is accepted, propose adding it there. A still-pending principle cannot be added, and membership is not adoption. 1.7.8 (2026-11-29) — Each verification test definition contains exactly one verification test; split further tests into separate definitions traced to the same requirement. When a test has more than one step, use a numbered list for chronological steps and a bulleted list only when order does not matter. 1.7.7 (2026-11-29) — The relative pronoun rule and the "of" versus "for" rule state that they cover all requirement text, not only titles. 1.7.6 (2026-11-29) — Use "of" for belonging, part, or makeup and "for" for purpose or benefit. 1.7.5 (2026-11-29) — Structure titles and sentences so that no relative pronoun is needed when possible; when one is needed, always include it. 1.7.4 (2026-11-29) — Keep relative pronouns ("that", "which", "who") in titles and bodies, even where casual English drops them, so each sentence parses on first read. 1.7.3 (2026-11-29) — Titles must be intuitive, understandable, and high-level; aim for about eight words, try to stay under ten with no hard maximum; do not specify details in the title. 1.7.2 (2026-11-28) — Refer to another requirement with a Markdown link whose text is the target's human ID and whose address is its in-app uuid path; this is the one allowed form of an ID in a body; TraceLinks still record the relationship. Full history: `references/changelog.md`.
 
 # Source: references/changelog.md
 
@@ -233,6 +238,7 @@ Current: 1.7.8 (2026-11-29) — Each verification test definition contains exact
 - 1.6.3 (2026-11-21) — A User Need states only what the user needs to accomplish; it must not state what the user does not want, or what the user should not have to do.
 - 1.6.4 (2026-11-21) — A User Need opens with the objective as a verb phrase, never "Ability to"; it states only one objective and does not bundle an enabling action into the same need.
 - 1.7.8 (2026-11-29) — Each verification test definition contains exactly one verification test; if a Product Requirement needs more than one test, split them into separate definitions and trace each to the same requirement. When a test has more than one step, write the steps as a numbered list when they are chronological; use a bulleted list only when order does not matter, which should be rare.
+- 1.7.9 (2026-11-29) — Playbooks: a named group of principles on a product, used to collect related principles. When proposing a new principle, list existing playbooks with `ih_list_principle_playbooks` and consider whether it belongs in one. A still-pending (unapproved) principle cannot be added; after the principle is accepted, propose the add with `ih_propose_principle_playbook` (`action` `add`) in suggest mode. Membership is not adoption: principles are adopted one at a time. Tool arguments and REST routes are in the platform skill.
 - 1.7.7 (2026-11-29) — Scope made explicit: the relative pronoun rule and the "of" versus "for" rule apply to every title, body, and description, on every requirement type and on verification tests. The title rubric stays title-only.
 - 1.7.6 (2026-11-29) — "of" versus "for": use "of" when one thing belongs to, is part of, or makes up the other ("Track the development phases of Product Requirements"); use "for" when one thing exists to serve or benefit the other ("Create agent credentials for a Product"). Relative pronoun example updated to the same title.
 - 1.7.5 (2026-11-29) — Relative pronouns: when possible, structure titles and sentences so that no relative pronoun ("that", "which", "who") is necessary; when one is needed, always include it. Example: "Track development phases for Product Requirements" instead of "Record each development phase a Product Requirement enters".

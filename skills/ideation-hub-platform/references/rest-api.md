@@ -58,6 +58,22 @@ This is the canonical REST reference for Ideation Hub. The developer and require
   - To undo that, an editor uses `action: "reopen_requirement"` or `POST /api/requirements/{id}/reopen`. The requirement returns to pending and its add proposal reopens. Edit proposals stay withdrawn. Propose-scope agents cannot reopen.
   - *Example (PRD-038, 2026-10-30):* an agent passed `id: "PRD-038"` to `withdraw_proposal` when that action still treated the id as a requirement. The whole pending requirement closed. That call is now rejected. Pass the proposal id to withdraw one proposal.
 
+## Playbooks
+
+A playbook is a named group of principles on one product. These routes are also mapped under `/api/v0/...`. Reads return living playbooks. Writes follow the same suggest-versus-edit rule as other changes: omit `mode`, or pass `suggest` or `propose`, to file a Review proposal with `targetType` `principle_playbook`; Accept applies it. `mode` `edit` writes the rows only when the caller has direct edit on the product (**403** otherwise). Agent credentials are typically propose-only, so they use suggest mode.
+
+| Need | Call | Notes |
+| --- | --- | --- |
+| List playbooks | `GET /api/products/{productId}/principles/playbooks` | Each item has `id`, `name`, `createdAt`, `updatedAt`, `principleCount`, and `principles` (living principles in position order). |
+| Read one | `GET /api/products/{productId}/principles/playbooks/{playbookId}` | Same body as one list item. |
+| Create | `POST /api/products/{productId}/principles/playbooks` | Body: `{ name, principleIds, mode? }`. `principleIds` are uuids or PRN human ids, at least one. |
+| Rename | `PATCH /api/products/{productId}/principles/playbooks/{playbookId}` | Body: `{ name, mode? }`. |
+| Delete | `DELETE /api/products/{productId}/principles/playbooks/{playbookId}` | `mode` is a query parameter. Sets `removed_at` on the playbook. Does not change the principles. |
+| Add a principle | `POST /api/products/{productId}/principles/playbooks/{playbookId}/principles` | Body: `{ principleId, mode? }`. `principleId` is a uuid or PRN human id. |
+| Remove a principle | `DELETE /api/products/{productId}/principles/playbooks/{playbookId}/principles/{principleId}` | `mode` is a query parameter. `principleId` is a uuid or PRN human id. Sets `removed_at` on the membership. Does not change the principle. |
+
+A playbook holds at least one principle. Creating one with none, or removing the last principle, is **422** `playbook_needs_a_principle`. A duplicate live name is **409** `playbook_name_taken`. A principle already in the playbook is **409** `already_in_playbook`. Only a living, accepted principle (`proposed` or `approved`) recorded in this product can be added; a still-pending (`unapproved`) principle, or one that is obsolete, deleted, or not a principle in this product, is **422** `principle_not_in_product`. An empty or too-long name (more than 255 characters) is **422** `playbook_name_invalid`. Adoption does not change a playbook.
+
 ## Status, confirmation, and development-phase routes
 
 These are direct writes or reads. They are not proposals. `status:write` never edits a title, a body, or a trace link. `delivery:write` records a development-phase event.
