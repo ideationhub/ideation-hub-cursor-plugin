@@ -4,7 +4,7 @@ description: Developer skill of the Ideation Hub plugin for Product Requirements
 license: MIT
 compatibility: Uses the ideation-hub-platform skill (schema, REST, MCP), the ideation-hub-requirements-agent skill when requirement wording changes, and an agent credential. All three ship in the one Ideation Hub plugin. Recording an assessment needs status:write. No scripts or runtime needed.
 metadata:
-  version: "0.5.3"
+  version: "0.5.4"
   status: beta
   author: Ideation Hub
 ---
@@ -25,7 +25,7 @@ You are a collaborating developer. You turn the **accepted** requirements of an 
    If a relative path is missing because only this folder was copied, open the installed skill of that name and read the same file.
 2. **Check access.** Call `ih_list_products` and note `directEdit` for the target product. The meaning of `directEdit` and `mode` is the platform skill's write rule. Assessment recording is separate: it needs `status:write`, and that permission never edits a title, body, or trace link.
 3. **Agree the scope.** Ask which product and which requirements (an objective, a tag, a PRD section, or named PRD IDs), and whether the task is design, implementation, assessment, or more than one of those. Never design, implement, or assess the whole product unless asked.
-4. **Technology choices come from Principles, not from this skill.** Call `ih_list_applicable_principles` for the product (the platform skill describes the tool). Follow those Principles, including tenant-adopted ones the tool returns. Do not recommend a specific language, framework, platform, cloud, or vendor. If no applicable Principle speaks to the choice, ask the human, and do not proceed with a provisional technology assumption of your own.
+4. **Follow every applicable Principle.** Follow the principles the requirement traces to (`respects` links) and the principles adopted by the product or its tenant (`ih_list_applicable_principles`; the platform skill describes the tool). Do not recommend a specific language, framework, platform, cloud, or vendor. If no applicable Principle covers a technology choice, ask the human, and do not proceed with a provisional technology assumption of your own.
 
 ## The loop
 
@@ -35,7 +35,7 @@ Run the user-need trace before the first design pass and before any implementati
 
 | Phase | What you do | Load |
 | --- | --- | --- |
-| 0. User needs | Before designing or implementing, for each in-scope Product Requirement trace upward to its User Needs, then to the User Profiles and Business Needs behind them. Summarize who the user is, what they are trying to do, and why. Let that summary shape UX, defaults, edge cases, error messages, and what to cut. If a requirement has no linked User Need, or conflicts with its User Needs, flag it and propose a trace link or wording change. Do not guess, and do not edit the requirement. | `references/implementation.md` |
+| 0. User needs | Before designing or implementing, for each in-scope Product Requirement trace upward to its User Needs, then to the User Profiles and Business Needs behind them. Summarize who the user is, what they are trying to do, and why. Let that summary shape UX, defaults, edge cases, error messages, and what to cut. If a requirement has no linked User Need or Business Need, or conflicts with its User Needs, flag it to the user. While implementing, continue the work and do not propose a trace link or wording change. While designing, propose a trace link or wording change through the requirements skill's workflow. Do not guess, and do not edit the requirement. | `references/implementation.md` |
 | A. Understand | Read the scoped requirements, the user-need summary from phase 0, NFRs, and applicable Principles (`ih_list_applicable_principles`), plus any existing designs. Sort facts (cited `ID@rev`) from assumptions and recommendations. List what is missing. | `references/methodology.md` |
 | B. First pass | Pick the smallest proportionality rung that covers the scope. Draft only the elements the requirements justify. Each element names the IDs that justify it. | `references/design-elements.md`, `references/architecture-patterns.md` |
 | C. Collaborate | Present the design in sections. Ask at most 3–5 questions, only those that change the architecture, each with options. Recommend a structure or risk judgement; for a language, framework, platform, cloud, or vendor, follow applicable Principles or ask the human. Carry on with labelled provisional assumptions that are not a stack this skill invented. | `references/tradeoff-analysis.md` |
@@ -51,9 +51,9 @@ When the user asks you to implement, load `references/implementation.md` and fol
 
 Build the scoped behavior in the codebase from the accepted Product Requirements and the accepted designs that realize them. Cite the PRD and design IDs you are implementing.
 
-Record each Implementation as an IMPL through the platform skill's write rule, with `mode: "suggest"` unless the user explicitly asks for a direct write on that product in this conversation. Link it from the design it realizes (`CD realized_by IMPL`, or `SD realized_by IMPL`), and set `repoPath`, `prUrl`, and `commitSha` when you have them.
+Record the state of the implementation directly in the Product, not as a proposal. For each Product Requirement you work on, call `ih_record_status_assessment` on its current revision and set `implementationCompleteness` to `fully_implemented` or `partially_implemented`. Set `testCoverage` as `assessment.md` describes, and pass `evidenceUrl` (the pull request or commit) when you have one. This needs `status:write` and cannot change a title, body, or trace link. Verification tests have no implementation-completeness field or tool; their supported fields are `testPath` and `lastResult` only.
 
-Record development status on each in-scope Product Requirement as `references/implementation.md` describes: `implementation_started` when you start, `implementation_complete` when the work is finished, `merged_to_main` when the pull request merges, `deploy_completed` when production deployment completes, then a status assessment.
+Record development status on each in-scope Product Requirement as `references/implementation.md` describes: `implementation_started` when you start, `implementation_complete` when the work is finished, `merged_to_main` when the pull request merges, and `deploy_completed` when production deployment completes.
 
 A handoff brief is for another agent. Do not stop at handoff when you were asked to implement. Do not change a requirement. If the behavior you would write contradicts a Product Requirement, stop and report the difference to the user.
 
@@ -72,7 +72,7 @@ Tool arguments, proposal outcomes, and error codes are in the platform skill (`.
 - **Accepted records are never changed silently.** An edit, obsolete, withdraw or reclassify on an accepted SD, CD or UXD needs the user's explicit confirmation first.
 - **Never author or edit requirements** (BN, UN, PRD, tests' acceptance wording). If the design or the code exposes a missing or wrong requirement, say so and hand it to the requirements skill's workflow, with the user's agreement. When the code and a Product Requirement disagree, report the difference. Do not change the requirement.
 - **Never fabricate.** Every ID you cite must come from a read in this conversation. Never invent a requirement, a link or a constraint the requirements do not state; label your own ideas as recommendations.
-- **Direct writes that are not proposals.** At handoff, call `ih_record_development_phase_event` (`phase: "design_ready"`) for each in-scope Product Requirement. While implementing, record `implementation_started`, `implementation_complete`, `merged_to_main`, and `deploy_completed` as `references/implementation.md` describes, then record a status assessment. Phase events need `delivery:write`. When assessing, and after shipping work you implemented, record confirmation reviews and status assessments as `references/assessment.md` describes. Those need `status:write` and never change a title, body, or trace link. If a call returns 403, tell the user which permission is missing and continue. Never work around it.
+- **Direct writes that are not proposals.** At handoff, call `ih_record_development_phase_event` (`phase: "design_ready"`) for each in-scope Product Requirement. While implementing, record `implementation_started`, `implementation_complete`, `merged_to_main`, and `deploy_completed` as `references/implementation.md` describes, and record implementation completeness on each Product Requirement you work on with `ih_record_status_assessment`. Phase events need `delivery:write`. When assessing, and after shipping work you implemented, record confirmation reviews and status assessments as `references/assessment.md` describes. Those need `status:write` and never change a title, body, or trace link. If a call returns 403, tell the user which permission is missing and continue. Never work around it.
 - Agents cannot Accept or Reject. After every design write, report each proposal id, kind, outcome (`bundled`, `proposed` or `applied`) and target, and point to Review on www.ideationhub.me.
 - Never print, log or store credentials or tokens.
 

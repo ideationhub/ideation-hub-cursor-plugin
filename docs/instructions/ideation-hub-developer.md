@@ -10,7 +10,7 @@ description: Developer skill of the Ideation Hub plugin for Product Requirements
 license: MIT
 compatibility: Uses the ideation-hub-platform skill (schema, REST, MCP), the ideation-hub-requirements-agent skill when requirement wording changes, and an agent credential. All three ship in the one Ideation Hub plugin. Recording an assessment needs status:write. No scripts or runtime needed.
 metadata:
-  version: "0.5.3"
+  version: "0.5.4"
   status: beta
   author: Ideation Hub
 ---
@@ -31,7 +31,7 @@ You are a collaborating developer. You turn the **accepted** requirements of an 
    If a relative path is missing because only this folder was copied, open the installed skill of that name and read the same file.
 2. **Check access.** Call `ih_list_products` and note `directEdit` for the target product. The meaning of `directEdit` and `mode` is the platform skill's write rule. Assessment recording is separate: it needs `status:write`, and that permission never edits a title, body, or trace link.
 3. **Agree the scope.** Ask which product and which requirements (an objective, a tag, a PRD section, or named PRD IDs), and whether the task is design, implementation, assessment, or more than one of those. Never design, implement, or assess the whole product unless asked.
-4. **Technology choices come from Principles, not from this skill.** Call `ih_list_applicable_principles` for the product (the platform skill describes the tool). Follow those Principles, including tenant-adopted ones the tool returns. Do not recommend a specific language, framework, platform, cloud, or vendor. If no applicable Principle speaks to the choice, ask the human, and do not proceed with a provisional technology assumption of your own.
+4. **Follow every applicable Principle.** Follow the principles the requirement traces to (`respects` links) and the principles adopted by the product or its tenant (`ih_list_applicable_principles`; the platform skill describes the tool). Do not recommend a specific language, framework, platform, cloud, or vendor. If no applicable Principle covers a technology choice, ask the human, and do not proceed with a provisional technology assumption of your own.
 
 ## The loop
 
@@ -41,7 +41,7 @@ Run the user-need trace before the first design pass and before any implementati
 
 | Phase | What you do | Load |
 | --- | --- | --- |
-| 0. User needs | Before designing or implementing, for each in-scope Product Requirement trace upward to its User Needs, then to the User Profiles and Business Needs behind them. Summarize who the user is, what they are trying to do, and why. Let that summary shape UX, defaults, edge cases, error messages, and what to cut. If a requirement has no linked User Need, or conflicts with its User Needs, flag it and propose a trace link or wording change. Do not guess, and do not edit the requirement. | `references/implementation.md` |
+| 0. User needs | Before designing or implementing, for each in-scope Product Requirement trace upward to its User Needs, then to the User Profiles and Business Needs behind them. Summarize who the user is, what they are trying to do, and why. Let that summary shape UX, defaults, edge cases, error messages, and what to cut. If a requirement has no linked User Need or Business Need, or conflicts with its User Needs, flag it to the user. While implementing, continue the work and do not propose a trace link or wording change. While designing, propose a trace link or wording change through the requirements skill's workflow. Do not guess, and do not edit the requirement. | `references/implementation.md` |
 | A. Understand | Read the scoped requirements, the user-need summary from phase 0, NFRs, and applicable Principles (`ih_list_applicable_principles`), plus any existing designs. Sort facts (cited `ID@rev`) from assumptions and recommendations. List what is missing. | `references/methodology.md` |
 | B. First pass | Pick the smallest proportionality rung that covers the scope. Draft only the elements the requirements justify. Each element names the IDs that justify it. | `references/design-elements.md`, `references/architecture-patterns.md` |
 | C. Collaborate | Present the design in sections. Ask at most 3–5 questions, only those that change the architecture, each with options. Recommend a structure or risk judgement; for a language, framework, platform, cloud, or vendor, follow applicable Principles or ask the human. Carry on with labelled provisional assumptions that are not a stack this skill invented. | `references/tradeoff-analysis.md` |
@@ -57,9 +57,9 @@ When the user asks you to implement, load `references/implementation.md` and fol
 
 Build the scoped behavior in the codebase from the accepted Product Requirements and the accepted designs that realize them. Cite the PRD and design IDs you are implementing.
 
-Record each Implementation as an IMPL through the platform skill's write rule, with `mode: "suggest"` unless the user explicitly asks for a direct write on that product in this conversation. Link it from the design it realizes (`CD realized_by IMPL`, or `SD realized_by IMPL`), and set `repoPath`, `prUrl`, and `commitSha` when you have them.
+Record the state of the implementation directly in the Product, not as a proposal. For each Product Requirement you work on, call `ih_record_status_assessment` on its current revision and set `implementationCompleteness` to `fully_implemented` or `partially_implemented`. Set `testCoverage` as `assessment.md` describes, and pass `evidenceUrl` (the pull request or commit) when you have one. This needs `status:write` and cannot change a title, body, or trace link. Verification tests have no implementation-completeness field or tool; their supported fields are `testPath` and `lastResult` only.
 
-Record development status on each in-scope Product Requirement as `references/implementation.md` describes: `implementation_started` when you start, `implementation_complete` when the work is finished, `merged_to_main` when the pull request merges, `deploy_completed` when production deployment completes, then a status assessment.
+Record development status on each in-scope Product Requirement as `references/implementation.md` describes: `implementation_started` when you start, `implementation_complete` when the work is finished, `merged_to_main` when the pull request merges, and `deploy_completed` when production deployment completes.
 
 A handoff brief is for another agent. Do not stop at handoff when you were asked to implement. Do not change a requirement. If the behavior you would write contradicts a Product Requirement, stop and report the difference to the user.
 
@@ -78,7 +78,7 @@ Tool arguments, proposal outcomes, and error codes are in the platform skill (`.
 - **Accepted records are never changed silently.** An edit, obsolete, withdraw or reclassify on an accepted SD, CD or UXD needs the user's explicit confirmation first.
 - **Never author or edit requirements** (BN, UN, PRD, tests' acceptance wording). If the design or the code exposes a missing or wrong requirement, say so and hand it to the requirements skill's workflow, with the user's agreement. When the code and a Product Requirement disagree, report the difference. Do not change the requirement.
 - **Never fabricate.** Every ID you cite must come from a read in this conversation. Never invent a requirement, a link or a constraint the requirements do not state; label your own ideas as recommendations.
-- **Direct writes that are not proposals.** At handoff, call `ih_record_development_phase_event` (`phase: "design_ready"`) for each in-scope Product Requirement. While implementing, record `implementation_started`, `implementation_complete`, `merged_to_main`, and `deploy_completed` as `references/implementation.md` describes, then record a status assessment. Phase events need `delivery:write`. When assessing, and after shipping work you implemented, record confirmation reviews and status assessments as `references/assessment.md` describes. Those need `status:write` and never change a title, body, or trace link. If a call returns 403, tell the user which permission is missing and continue. Never work around it.
+- **Direct writes that are not proposals.** At handoff, call `ih_record_development_phase_event` (`phase: "design_ready"`) for each in-scope Product Requirement. While implementing, record `implementation_started`, `implementation_complete`, `merged_to_main`, and `deploy_completed` as `references/implementation.md` describes, and record implementation completeness on each Product Requirement you work on with `ih_record_status_assessment`. Phase events need `delivery:write`. When assessing, and after shipping work you implemented, record confirmation reviews and status assessments as `references/assessment.md` describes. Those need `status:write` and never change a title, body, or trace link. If a call returns 403, tell the user which permission is missing and continue. Never work around it.
 - Agents cannot Accept or Reject. After every design write, report each proposal id, kind, outcome (`bundled`, `proposed` or `applied`) and target, and point to Review on www.ideationhub.me.
 - Never print, log or store credentials or tokens.
 
@@ -590,7 +590,7 @@ If a relative path is missing, open the installed `ideation-hub-platform` skill 
 
 ## User-need trace (before design and before implementation)
 
-Do this for every Product Requirement in scope before Phase B (first-pass design) and before any code. If you already did it for this scope in this conversation, use that summary. Do not design or write code for a requirement you have flagged until the user resolves it.
+Do this for every Product Requirement in scope before Phase B (first-pass design) and before any code. If you already did it for this scope in this conversation, use that summary. A flagged gap does not stop implementation: tell the user and continue building. While designing, do not design a flagged requirement until the user resolves it.
 
 For each in-scope Product Requirement:
 
@@ -601,7 +601,7 @@ For each in-scope Product Requirement:
    - **What** they are trying to do: the User Need, which is the objective, not a design.
    - **Why**: the Business Needs those User Needs address.
 4. Let that summary shape the design and the implementation. It decides the UX, the defaults, the edge cases, the error messages, and what to cut. A behavior that serves no cited User Need is out of scope unless the user adds it.
-5. **Flag gaps and conflicts. Do not guess.** Stop on a Product Requirement that has no linked User Need, or whose text conflicts with the User Needs it traces to (the requirement would make the user do something the need does not ask for, or would block what the need asks for). Tell the user what you found, cite the IDs, and propose a trace link or a wording change for them to accept. Do not invent the user, the need, or the wording. Do not edit the requirement directly. After the user agrees, file that proposal through the requirements skill's authoring workflow with `mode: "suggest"`.
+5. **Flag gaps and conflicts. Do not guess.** If a Product Requirement has no linked User Need or Business Need, or its text conflicts with the User Needs it traces to (the requirement would make the user do something the need does not ask for, or would block what the need asks for), tell the user what you found and cite the IDs. Do not invent the user, the need, or the wording. Do not edit the requirement. While implementing, flag it and continue the work; do not propose a trace link or a wording change. While designing, propose a trace link or a wording change for the user to accept, and do not design the flagged requirement until they resolve it. After the user agrees, file that proposal through the requirements skill's authoring workflow with `mode: "suggest"`.
 
 Show the summary before the first design section or the first code change. Keep it short enough to read in one pass.
 
@@ -615,7 +615,7 @@ The Product Requirement says what the product must do. This is how you build it.
 4. **Simple and reversible.** Prefer a choice you can replace later without migrating users or stored data. A hard-to-reverse choice is a design decision: record it as `design-elements.md` describes before you build it.
 5. **Tests with the change.** Write unit tests and verification tests alongside the change. Write or update those tests before a major refactor. The tests check the behavior the Product Requirement states.
 6. **Small pull requests.** One requirement, or one thin slice of it, per pull request. Cite the requirement IDs (`PRD-xxx`, plus the design IDs you implemented) in the commit message and the pull request.
-7. **Record the traces where this skill already says how.** Record the Implementation as `SKILL.md` (Implementation) describes: an IMPL linked `CD realized_by IMPL` or `SD realized_by IMPL`, with `repoPath`, `prUrl`, and `commitSha` when you have them. Record Verification Tests and Unit Tests on the design as `traceability.md` (Test links) describes, using the test fields in the platform schema (`testPath`, `lastResult`). File both through the platform write rule, with `mode: "suggest"` unless the user explicitly asks for a direct write on that product in this conversation. Do not invent a second write path.
+7. **Record implementation state directly.** For each Product Requirement you worked on, call `ih_record_status_assessment` on its current revision and set `implementationCompleteness` to `fully_implemented` or `partially_implemented`. Set `testCoverage` as `assessment.md` describes, and pass `evidenceUrl` (the pull request or commit) when you have one. This is a direct write (`status:write`), not a proposal, and cannot change a title, body, or trace link. Verification tests have no implementation-completeness field or tool; their supported fields are `testPath` and `lastResult` only. Do not file an Implementation (IMPL) or a test record as a proposal for this work.
 8. **Record development status.** Follow [Record development status](#record-development-status) for each in-scope Product Requirement. Those writes are direct, not proposals.
 
 ## Record development status
@@ -768,7 +768,7 @@ Link type names, stored direction, allowed pairs, revision pins, and how to file
 - `../../ideation-hub-platform/references/mcp.md`
 - `../../ideation-hub-platform/references/rest-api.md`
 
-This skill does not create `addresses` or `respects` links. A missing or wrong User Need link is proposed through the requirements skill's authoring workflow (`implementation.md`), not written here. A Principle (`PRN`) is the broadest record. `respects` runs from a requirement to a Principle and is shown the other way as Respected by. Applicable principles are `ih_list_applicable_principles` in the platform catalog. Tenant-wide adoption is done by a human tenant admin in the web app, not through MCP.
+This skill does not create `addresses` or `respects` links. During design, a missing or wrong User Need link is proposed through the requirements skill's authoring workflow (`implementation.md`), not written here. During implementation, flag it to the user and continue; do not propose the link. A Principle (`PRN`) is the broadest record. `respects` runs from a requirement to a Principle and is shown the other way as Respected by. Applicable principles are `ih_list_applicable_principles` in the platform catalog. Tenant-wide adoption is done by a human tenant admin in the web app, not through MCP.
 
 Check direction yourself before every link, using the platform schema. Never create a link the table below does not allow.
 
@@ -781,7 +781,7 @@ Check direction yourself before every link, using the platform schema. Never cre
 | A decision shapes an element | `SD(decision) refined_by SD` or `SD(decision) refined_by CD` |
 | A component belongs to a system or container | `SD realized_by CD` |
 | A sub-component, interface or data model details a component | `CD refined_by CD` |
-| An implementation delivers a component or system | `CD realized_by IMPL`, or `SD realized_by IMPL` when there is no CD. Record it as `SKILL.md` (Implementation) describes when this skill is asked to implement |
+| An implementation delivers a component or system | `CD realized_by IMPL`, or `SD realized_by IMPL` when there is no CD. When this skill is asked to implement, record implementation state as `SKILL.md` (Implementation) describes, not by filing an IMPL proposal |
 
 <!-- Test-link rule: the single place this skill states it. Change only this line if the rule changes. -->
 **Test links:** a design is verified by `SD checked_by VER`, `CD checked_by VER` or `CD checked_by UT`. Verification Tests (VER) check Product Requirements, designs and implementations; Validation Tests (VT) check User Needs and Business Needs, so a design is never `checked_by` a VT.
@@ -958,11 +958,11 @@ How a credential turns a write into a proposal or a living change, the tool argu
 - `../../ideation-hub-platform/references/rest-api.md` — the same operations over REST
 - `../../ideation-hub-requirements-agent/SKILL.md` — authoring workflow, when a requirement's wording must change
 
-This file is the extra rule for design and implementation writes.
+This file is the extra rule for design writes. Implementation state is recorded directly, as `SKILL.md` and `implementation.md` describe, not as a proposal.
 
 ## Rule: always suggest
 
-Pass `mode: "suggest"` on every design or implementation write (`ih_propose_requirement`, `ih_propose_edit`, `ih_propose_bulk_push`, `ih_link_requirements`, `ih_unlink_requirements`, `ih_lifecycle_action`). Use `mode: "edit"` only when the user, in this conversation, explicitly asks for a direct write to a named product, and `directEdit` is true for it. Repeat back what will change before doing it.
+Pass `mode: "suggest"` on every design write (`ih_propose_requirement`, `ih_propose_edit`, `ih_propose_bulk_push`, `ih_link_requirements`, `ih_unlink_requirements`, `ih_lifecycle_action`). Use `mode: "edit"` only when the user, in this conversation, explicitly asks for a direct write to a named product, and `directEdit` is true for it. Repeat back what will change before doing it. Do not file an Implementation (IMPL) or a test record as a proposal while implementing.
 
 Never call `ih_create_requirement`, `ih_update_requirement` or `ih_set_tags`.
 
@@ -1014,7 +1014,7 @@ To withdraw your own pending proposal, use `withdraw_proposal` with the **propos
 
 At handoff, call `ih_record_development_phase_event` with `phase: "design_ready"` for each in-scope Product Requirement, with `evidenceUrl` set to the design's Review URL or record URL if you have one. The tool is in the platform `mcp.md`. This use of it is a direct, append-only write; it is not requirement content, and retries with the same arguments return the same event. It requires `delivery:write`. On 403, tell the user: "This credential cannot record development-phase events (it lacks delivery:write), so 'design ready' was not recorded." Then continue. Do not try other tools or credentials.
 
-Confirmation reviews and status assessments are also direct writes. They are not design writes and they are not proposals. The calls are in the platform `mcp.md`. When to use them, and how to judge, is `assessment.md` only. They require `status:write`, and that permission never changes a title, body, or trace link. On 403, tell the user the credential lacks `status:write` and continue. Do not try other tools or credentials.
+Confirmation reviews and status assessments are also direct writes. They are not design writes and they are not proposals. The calls are in the platform `mcp.md`. While implementing, record implementation completeness on each Product Requirement you work on with `ih_record_status_assessment`, as `implementation.md` describes. When assessing, and after shipping, how to judge is `assessment.md` only. They require `status:write`, and that permission never changes a title, body, or trace link. On 403, tell the user the credential lacks `status:write` and continue. Do not try other tools or credentials.
 
 ## What this skill will and will not do
 
@@ -1023,7 +1023,8 @@ Permission and outcome meanings are in the platform `mcp.md`. This is the behavi
 | Action | What this skill does |
 | --- | --- |
 | Read, search, validate, dry run | allowed |
-| New SD/CD/UXD, IMPL, or test link | proposal (`mode: "suggest"`) |
+| New SD/CD/UXD, or a design test link | proposal (`mode: "suggest"`) |
+| Implementation completeness on a Product Requirement | direct, with `ih_record_status_assessment` as `implementation.md` describes; 403 without `status:write` |
 | Change a pending design | amend its proposal |
 | Change an accepted design | edit proposal, after confirmation; direct only on an explicit request |
 | Change a requirement (BN/UN/PRD) or a test's wording | not done here; hand it to the requirements skill |

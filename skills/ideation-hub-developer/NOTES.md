@@ -3,7 +3,7 @@
 ## Assumptions
 
 1. **Existing types are enough for a first version.** Decisions, interfaces and data models are stored as SD or CD records distinguished by `arch.*` tags. No server or schema change is needed.
-2. **The credential decides whether a write is live.** That model is the platform plugin's write rule. With direct edit, propose tools write living records unless `mode: "suggest"` is passed, so this plugin always passes it unless the user explicitly asks for a direct write.
+2. **The credential decides whether a write is live.** That model is the platform plugin's write rule. With direct edit, propose tools write living records unless `mode: "suggest"` is passed, so this plugin always passes it on design writes unless the user explicitly asks for a direct write. Implementation completeness is a status assessment, not a proposal.
 3. **Link direction must be checked by the agent.** Ideation Hub's bulk dry run checks that link ends exist but not their direction, so the skill checks direction itself.
 4. **Test links:** Verification Tests (VER) and Unit Tests (UT) verify designs; Validation Tests (VT) check User Needs and Business Needs.
 5. **`design_ready` is per Product Requirement.** Development-phase events are recorded against requirements, so the handoff records one event for each in-scope Product Requirement.
