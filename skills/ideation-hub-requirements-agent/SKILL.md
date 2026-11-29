@@ -2,7 +2,7 @@
 name: ideation-hub-requirements-agent
 description: Requirements skill of the Ideation Hub plugin. Use when asked to write, revise, trace, or structure Business Needs, User Profiles, User Needs, and Product Requirements, or to retrieve requirements for an objective. Proposes changes for human review. Uses the Ideation Hub platform skill for the schema, REST API, and MCP tools.
 metadata:
-  version: "1.7.6"
+  version: "1.7.7"
 ---
 
 # Ideation Hub — Requirements
@@ -98,11 +98,11 @@ After proposing, tell the issuer in one short message:
   - Example of this rule, not a change to a living record: a requirement whose purpose is an optional per-project STPA layer states that per-project on/off capability. It does not enumerate what the STPA layer contains or explain STPA.
 - **Plain, unambiguous sentences (every type).** A newcomer should understand each title and body on first read. Name a clear subject that exists in the product, with an accurate verb (a permission declares; it does not decide). No jargon, coined phrases, or internal shorthand (e.g. "no silent living writes"). Do not use words with more than one meaning. When drafting or revising, reread the text, check that nothing can be read more than one way, and rewrite any ambiguous term so it has the one intended meaning. Keep sentences short and state the point first; put any list after it instead of packing many items into one sentence. Run the editor pass in §4 step 5. Stay concise.
 
-- **Avoid needing a relative pronoun; keep it when needed (every type).** When possible, structure titles and sentences so that no relative pronoun ("that", "which", "who") is necessary. When one is needed, always include it, even where casual American English would leave it out. Either way, the reader can see where each clause starts, so the sentence parses on first read. This is a choice for clarity, not a grammar correction.
+- **Avoid needing a relative pronoun; keep it when needed (all requirement text).** This applies to every title, body, and description, on every requirement type and on verification tests. When possible, structure each sentence so that no relative pronoun ("that", "which", "who") is necessary. When one is needed, always include it, even where casual American English would leave it out. Either way, the reader can see where each clause starts, so the sentence parses on first read. This is a choice for clarity, not a grammar correction.
   - Avoid: "Record each development phase a Product Requirement enters"
   - Prefer: "Track the development phases of Product Requirements"
 
-- **Choose "of" or "for" by the relationship (every type).** Use "of" when one thing belongs to, is part of, or makes up the other. Use "for" when one thing exists to serve or benefit the other.
+- **Choose "of" or "for" by the relationship (all requirement text).** This applies to every title, body, and description, on every requirement type and on verification tests. Use "of" when one thing belongs to, is part of, or makes up the other. Use "for" when one thing exists to serve or benefit the other.
   - "of": "Track the development phases of Product Requirements" (the phases belong to each requirement); "Show the revision history of a requirement".
   - "for": "Create agent credentials for a Product" (the credentials exist to serve the Product); "Send notifications for pending reviews".
 
@@ -177,4 +177,4 @@ Safety, reliability, or hazard analysis follows an iterative STPA workflow kept 
 
 ## Changelog
 
-Current: 1.7.6 (2026-11-29) — Use "of" for belonging, part, or makeup and "for" for purpose or benefit. 1.7.5 (2026-11-29) — Structure titles and sentences so that no relative pronoun is needed when possible; when one is needed, always include it. 1.7.4 (2026-11-29) — Keep relative pronouns ("that", "which", "who") in titles and bodies, even where casual English drops them, so each sentence parses on first read. 1.7.3 (2026-11-29) — Titles must be intuitive, understandable, and high-level; aim for about eight words, try to stay under ten with no hard maximum; do not specify details in the title. 1.7.2 (2026-11-28) — Refer to another requirement with a Markdown link whose text is the target's human ID and whose address is its in-app uuid path; this is the one allowed form of an ID in a body; TraceLinks still record the relationship. Full history: `references/changelog.md`.
+Current: 1.7.7 (2026-11-29) — The relative pronoun rule and the "of" versus "for" rule state that they cover all requirement text, not only titles. 1.7.6 (2026-11-29) — Use "of" for belonging, part, or makeup and "for" for purpose or benefit. 1.7.5 (2026-11-29) — Structure titles and sentences so that no relative pronoun is needed when possible; when one is needed, always include it. 1.7.4 (2026-11-29) — Keep relative pronouns ("that", "which", "who") in titles and bodies, even where casual English drops them, so each sentence parses on first read. 1.7.3 (2026-11-29) — Titles must be intuitive, understandable, and high-level; aim for about eight words, try to stay under ten with no hard maximum; do not specify details in the title. 1.7.2 (2026-11-28) — Refer to another requirement with a Markdown link whose text is the target's human ID and whose address is its in-app uuid path; this is the one allowed form of an ID in a body; TraceLinks still record the relationship. Full history: `references/changelog.md`.
