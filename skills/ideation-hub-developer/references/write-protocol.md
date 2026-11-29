@@ -62,7 +62,7 @@ To withdraw your own pending proposal, use `withdraw_proposal` with the **propos
 
 At handoff, call `ih_record_development_phase_event` with `phase: "design_ready"` for each in-scope Product Requirement, with `evidenceUrl` set to the design's Review URL or record URL if you have one. The tool is in the platform `mcp.md`. This use of it is a direct, append-only write; it is not requirement content, and retries with the same arguments return the same event. It requires `delivery:write`. On 403, tell the user: "This credential cannot record development-phase events (it lacks delivery:write), so 'design ready' was not recorded." Then continue. Do not try other tools or credentials.
 
-Confirmation reviews and status assessments are also direct writes. They are not design writes and they are not proposals. The calls are in the platform `mcp.md`. While implementing, record implementation completeness on each Product Requirement you work on with `ih_record_status_assessment`, as `implementation.md` describes. When assessing, and after shipping, how to judge is `assessment.md` only. They require `status:write`, and that permission never changes a title, body, or trace link. On 403, tell the user the credential lacks `status:write` and continue. Do not try other tools or credentials.
+Confirmation reviews and status assessments are also direct writes. They are not design writes and they are not proposals. The calls are in the platform `mcp.md`. While implementing, record implementation completeness on each Product Requirement you work on with `ih_record_status_assessment`, as `implementation.md` describes. When you build or change a verification test, set that test's implementation status the same way (`implementationCompleteness` only; do not pass `testCoverage`). After you run tests, record each run with `ih_record_test_runs` (`delivery:write`), as `implementation.md` describes. Never edit run results by hand. When assessing, and after shipping, how to judge is `assessment.md` only. Status assessments require `status:write`, and that permission never changes a title, body, or trace link. On 403, tell the user which permission is missing and continue. Do not try other tools or credentials.
 
 ## What this skill will and will not do
 
@@ -73,6 +73,8 @@ Permission and outcome meanings are in the platform `mcp.md`. This is the behavi
 | Read, search, validate, dry run | allowed |
 | New SD/CD/UXD, or a design test link | proposal (`mode: "suggest"`) |
 | Implementation completeness on a Product Requirement | direct, with `ih_record_status_assessment` as `implementation.md` describes; 403 without `status:write` |
+| Implementation completeness on a verification test | direct, with `ih_record_status_assessment` (`implementationCompleteness` only) as `implementation.md` describes; 403 without `status:write` |
+| Test run results | direct, with `ih_record_test_runs` as `implementation.md` describes; 403 without `delivery:write`; never edit run results by hand |
 | Change a pending design | amend its proposal |
 | Change an accepted design | edit proposal, after confirmation; direct only on an explicit request |
 | Change a requirement (BN/UN/PRD) or a test's wording | not done here; hand it to the requirements skill |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.5 (2026-11-29) — beta
+
+- When you build or change a verification test, record its implementation status directly with `ih_record_status_assessment` (`unimplemented`, `partially_implemented`, or `fully_implemented` only; test coverage is rejected). Each revision keeps its own status, and a new revision starts unimplemented. Who set it and when is in `ih_get_revision_status`.
+- After you run tests, record each run with `ih_record_test_runs` (`delivery:write`): a stable `runKey` (for example the CI run id plus the test id), plus the commit and an evidence link when you have them. A repeat with the same `runKey` and result does not duplicate; a different result for the same `runKey` is a conflict. Never edit run results by hand. List the history with `ih_list_test_runs`.
+- `skills/ideation-hub-system-design/SKILL.md` metadata version tracks this release.
+
+
 ## 0.5.4 (2026-11-29) — beta
 
 - Align implementation guidance with PRD-182. Record implementation state directly with `ih_record_status_assessment` (`fully_implemented` or `partially_implemented` on the Product Requirement, plus `testCoverage` as `assessment.md` describes). Do not file an Implementation (IMPL) or a test record as a proposal while implementing. Design writes (SD, CD, UXD) stay proposals.
