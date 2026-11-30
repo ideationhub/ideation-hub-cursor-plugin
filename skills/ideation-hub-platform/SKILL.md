@@ -4,7 +4,7 @@ description: Shared Ideation Hub reference for record types, trace links, revisi
 license: MIT
 compatibility: Reference files only. No scripts. The Model Context Protocol server is https://api.ideationhub.me/api/mcp.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   author: Ideation Hub
 ---
 
@@ -23,4 +23,4 @@ Credential setup for a person is in `references/credentials.md`. The secret is n
 
 The developer and requirements skills reach these files at `../ideation-hub-platform/references/` from their own folders, so keep the skill folders side by side. The Ideation Hub plugin ships all three that way.
 
-Current: 1.2.0 (2026-11-29) — Playbooks (named groups of principles) are in `references/schema.md`. REST routes are in `references/rest-api.md`. MCP tools `ih_list_principle_playbooks` and `ih_propose_principle_playbook` are in `references/mcp.md`. Membership is not adoption, and a still-pending principle cannot be added. 1.1.0 (2026-11-27) — Principle (`PRN`) and the `respects` link are in `references/schema.md`. Applicable principles, product adoption, principle conflicts, and the tenant-admin adoption note are in `references/mcp.md`. Full history: `CHANGELOG.md`.
+Current: 1.2.1 (2026-11-30) — A pending principle can be added to a playbook or used when creating one. List and get show it only once that principle is accepted. **422** `principle_not_in_product` remains for another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn. 1.2.0 (2026-11-29) — Playbooks (named groups of principles) are in `references/schema.md`. REST routes are in `references/rest-api.md`. MCP tools `ih_list_principle_playbooks` and `ih_propose_principle_playbook` are in `references/mcp.md`. Membership is not adoption. 1.1.0 (2026-11-27) — Principle (`PRN`) and the `respects` link are in `references/schema.md`. Applicable principles, product adoption, principle conflicts, and the tenant-admin adoption note are in `references/mcp.md`. Full history: `CHANGELOG.md`.

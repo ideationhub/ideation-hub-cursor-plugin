@@ -64,7 +64,7 @@ A playbook is a named group of principles on one product. These routes are also 
 
 | Need | Call | Notes |
 | --- | --- | --- |
-| List playbooks | `GET /api/products/{productId}/principles/playbooks` | Each item has `id`, `name`, `createdAt`, `updatedAt`, `principleCount`, and `principles` (living principles in position order). |
+| List playbooks | `GET /api/products/{productId}/principles/playbooks` | Each item has `id`, `name`, `createdAt`, `updatedAt`, `principleCount`, and `principles` (accepted principles in position order). A pending member stays off this list until that principle is accepted. |
 | Read one | `GET /api/products/{productId}/principles/playbooks/{playbookId}` | Same body as one list item. |
 | Create | `POST /api/products/{productId}/principles/playbooks` | Body: `{ name, principleIds, mode? }`. `principleIds` are uuids or PRN human ids, at least one. |
 | Rename | `PATCH /api/products/{productId}/principles/playbooks/{playbookId}` | Body: `{ name, mode? }`. |
@@ -72,7 +72,7 @@ A playbook is a named group of principles on one product. These routes are also 
 | Add a principle | `POST /api/products/{productId}/principles/playbooks/{playbookId}/principles` | Body: `{ principleId, mode? }`. `principleId` is a uuid or PRN human id. |
 | Remove a principle | `DELETE /api/products/{productId}/principles/playbooks/{playbookId}/principles/{principleId}` | `mode` is a query parameter. `principleId` is a uuid or PRN human id. Sets `removed_at` on the membership. Does not change the principle. |
 
-A playbook holds at least one principle. Creating one with none, or removing the last principle, is **422** `playbook_needs_a_principle`. A duplicate live name is **409** `playbook_name_taken`. A principle already in the playbook is **409** `already_in_playbook`. Only a living, accepted principle (`proposed` or `approved`) recorded in this product can be added; a still-pending (`unapproved`) principle, or one that is obsolete, deleted, or not a principle in this product, is **422** `principle_not_in_product`. An empty or too-long name (more than 255 characters) is **422** `playbook_name_invalid`. Adoption does not change a playbook.
+A playbook holds at least one principle. Creating one with none, or removing the last principle, is **422** `playbook_needs_a_principle`. A duplicate live name is **409** `playbook_name_taken`. A principle already in the playbook is **409** `already_in_playbook`. Create and add accept a pending (`unapproved`) principle in this product; the list shows it only after it is accepted. Another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn is **422** `principle_not_in_product`. An empty or too-long name (more than 255 characters) is **422** `playbook_name_invalid`. Adoption does not change a playbook.
 
 ## Status, confirmation, and development-phase routes
 

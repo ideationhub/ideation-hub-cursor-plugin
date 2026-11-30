@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (2026-11-30)
+
+- A pending (`unapproved`) principle in this product can be added to a playbook or used when creating one. List and get show accepted principles only; a pending member appears once that principle is accepted, with no second playbook proposal.
+- **422** `principle_not_in_product` is returned for another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn — not for a pending principle.
+
 ## 1.2.0 (2026-11-29)
 
 - A playbook is a named group of principles on one product. It is not a requirement type. Membership is not adoption.
