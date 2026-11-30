@@ -16,7 +16,7 @@ Ideation Hub is a requirements workspace built on **design controls**: a traceab
 - **Design & Implementation** (`SD-NNN`, `UXD-NNN`, `CD-NNN`, `IMPL-NNN`) — System Design, UX Design (`mockupUrl`), Component Design, and Implementation (`repoPath`, `prUrl`, `commitSha`).
 - **Verification & Validation Tests** (`VT-NNN`, `VER-NNN`, `UT-NNN`) — Validation Tests (check User Needs and Business Needs), Verification Tests (check Product Requirements, designs, and implementations), and Unit Tests (`testPath`, `lastResult`: `pass` | `fail` | `not_run`). `passed` and `failed` are accepted spellings of the last result.
 
-A **playbook** is a named group of principles on one product. It is not a requirement type and has no human ID. A product can have zero or more playbooks. Each playbook has a name and lists the living principles it holds, in order. A principle can sit in more than one playbook. A playbook holds at least one principle. Membership is not adoption: putting a principle in a playbook does not adopt it, and adopting or stopping a principle does not change its playbooks.
+A **playbook** is a named group of principles on one product. It is not a requirement type and has no human ID. A product can have zero or more playbooks. Each playbook has a name and lists the accepted principles it holds, in order. A pending principle can already be a member and is left off that list until it is accepted. A principle can sit in more than one playbook. A playbook holds at least one principle. Membership is not adoption: putting a principle in a playbook does not adopt it, and adopting or stopping a principle does not change its playbooks.
 
 How to write a good title or body is the requirements skill's rubric, not this file.
 

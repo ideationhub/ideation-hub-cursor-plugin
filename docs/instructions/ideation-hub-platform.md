@@ -10,7 +10,7 @@ description: Shared Ideation Hub reference for record types, trace links, revisi
 license: MIT
 compatibility: Reference files only. No scripts. The Model Context Protocol server is https://api.ideationhub.me/api/mcp.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   author: Ideation Hub
 ---
 
@@ -29,7 +29,7 @@ Credential setup for a person is in `references/credentials.md`. The secret is n
 
 The developer and requirements skills reach these files at `../ideation-hub-platform/references/` from their own folders, so keep the skill folders side by side. The Ideation Hub plugin ships all three that way.
 
-Current: 1.2.0 (2026-11-29) — Playbooks (named groups of principles) are in `references/schema.md`. REST routes are in `references/rest-api.md`. MCP tools `ih_list_principle_playbooks` and `ih_propose_principle_playbook` are in `references/mcp.md`. Membership is not adoption, and a still-pending principle cannot be added. 1.1.0 (2026-11-27) — Principle (`PRN`) and the `respects` link are in `references/schema.md`. Applicable principles, product adoption, principle conflicts, and the tenant-admin adoption note are in `references/mcp.md`. Full history: `CHANGELOG.md`.
+Current: 1.2.1 (2026-11-30) — A pending principle can be added to a playbook or used when creating one. List and get show it only once that principle is accepted. **422** `principle_not_in_product` remains for another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn. 1.2.0 (2026-11-29) — Playbooks (named groups of principles) are in `references/schema.md`. REST routes are in `references/rest-api.md`. MCP tools `ih_list_principle_playbooks` and `ih_propose_principle_playbook` are in `references/mcp.md`. Membership is not adoption. 1.1.0 (2026-11-27) — Principle (`PRN`) and the `respects` link are in `references/schema.md`. Applicable principles, product adoption, principle conflicts, and the tenant-admin adoption note are in `references/mcp.md`. Full history: `CHANGELOG.md`.
 
 # Source: references/credentials.md
 
@@ -131,7 +131,7 @@ Soft delete is a proposal for Suggest, and applies immediately when that credent
 | `ih_propose_principle_adoption` | suggest or edit | `{principleId, action: adopt\|stop, mode?, productId?}`. Adopt or stop on this product. See below |
 | `ih_list_principle_conflicts` | read | `{unresolved?, productId?}`. Conflicts for this product and the tenant. See below |
 | `ih_propose_principle_conflict` | suggest or edit | `{principleA, principleB, priorityPrincipleId?, reason?, mode?, productId?}`. See below |
-| `ih_list_principle_playbooks` | read | `{productId?}`. Named playbooks on this product and the living principles each holds. See below |
+| `ih_list_principle_playbooks` | read | `{productId?}`. Named playbooks on this product and the accepted principles each holds. A pending member is left off until it is accepted. See below |
 | `ih_propose_principle_playbook` | suggest or edit | `{action: create\|rename\|delete\|add\|remove, name?, playbookId?, principleIds?, principleId?, mode?, productId?}`. See below |
 | `ih_record_development_phase_event` | delivery:write | `{requirement, phase, sourceId?, requester?, evidenceUrl?, occurredAt?, productId?}`. Append one development-phase event. Direct, not a proposal. The developer skill records `phase: "design_ready"` at handoff, then `implementation_started`, `implementation_complete`, `merged_to_main`, and `deploy_completed` while implementing, and a status assessment after shipping |
 | `ih_get_revision_status` | read | `{id, productId?}`. Per revision: derived completeness and coverage, the latest assessment or null, and `differs`, `completenessDiffers`, `coverageDiffers`, `completenessComment`, `coverageComment`. REST: `GET /api/requirements/{id}/revision-status` |
@@ -197,7 +197,7 @@ Mark two principles as conflicting, or record which one takes priority. `princip
 
 ## Playbooks
 
-A playbook is a named group of principles on one product. Membership is not adoption: `ih_propose_principle_adoption` still adopts or stops one principle at a time, and those calls do not change a playbook. A still-pending (unapproved) principle cannot be added or used to create a playbook; that is **422**. Propose the add after the principle is accepted. Agent credentials are typically propose-only, so pass `mode` `suggest` (the default).
+A playbook is a named group of principles on one product. Membership is not adoption: `ih_propose_principle_adoption` still adopts or stops one principle at a time, and those calls do not change a playbook. Create and add accept a pending (`unapproved`) principle in this product. The playbook list shows that principle only after it is accepted, with no second playbook proposal. Agent credentials are typically propose-only, so pass `mode` `suggest` (the default).
 
 ### List playbooks
 
@@ -207,7 +207,7 @@ A playbook is a named group of principles on one product. Membership is not adop
 | --- | --- |
 | `productId` | Granted product |
 
-Named playbooks of principles on this product. Read. Each playbook has a name and the living principles it holds, in position order. A principle can sit in more than one playbook. Adoption does not change a playbook. An obsoleted, deleted, or reclassified principle is left off the list and the playbook stays.
+Named playbooks of principles on this product. Read. Each playbook has a name and the accepted principles it holds, in position order. A pending principle can already be a member and is left off this list until that principle is accepted. A principle can sit in more than one playbook. Adoption does not change a playbook. An obsoleted, superseded, withdrawn, deleted, or reclassified principle is left off the list and the playbook stays.
 
 ### Propose a playbook change
 
@@ -218,12 +218,12 @@ Named playbooks of principles on this product. Read. Each playbook has a name an
 | `action` | Required. `create`, `rename`, `delete`, `add`, or `remove` |
 | `name` | Playbook name. Required for create and rename. Trimmed, at most 255 characters |
 | `playbookId` | Playbook uuid. Required for rename, delete, add, and remove |
-| `principleIds` | Principles for create. Uuids or PRN human ids. At least one |
-| `principleId` | Principle uuid or PRN human id. Required for add and remove |
+| `principleIds` | Principles for create. Uuids or PRN human ids. At least one. A pending principle in this product is allowed and stays off the list until accepted |
+| `principleId` | Principle uuid or PRN human id. Required for add and remove. Add allows a pending principle in this product. It stays off the list until accepted |
 | `mode` | `suggest`, `propose`, or `edit`. Defaults to `suggest` |
 | `productId` | Granted product |
 
-Create, rename, delete, or change the principles in a playbook. `mode` defaults to `suggest`. `suggest` or `propose` files one Review proposal with `targetType` `principle_playbook`. Accept applies it. `mode` `edit` writes the rows when this product is in `editDirectlyProductIds` or the credential has edit scope, and is **403** without that grant. `create` needs `name` and `principleIds` (at least one). `rename` needs `playbookId` and `name`. `delete` needs `playbookId`. `add` and `remove` need `playbookId` and `principleId`. A playbook holds at least one principle. Removing the last one is **422**. Delete and remove set `removed_at` and do not change the principle, its revisions, or its links. A duplicate live name is **409**. A principle already in the playbook is **409**. Only a living, accepted principle (`proposed` or `approved`) recorded in this product can be added; a still-pending (`unapproved`) principle is **422**.
+Create, rename, delete, or change the principles in a playbook. `mode` defaults to `suggest`. `suggest` or `propose` files one Review proposal with `targetType` `principle_playbook`. Accept applies it. `mode` `edit` writes the rows when this product is in `editDirectlyProductIds` or the credential has edit scope, and is **403** without that grant. `create` needs `name` and `principleIds` (at least one). `rename` needs `playbookId` and `name`. `delete` needs `playbookId`. `add` and `remove` need `playbookId` and `principleId`. Create and add accept a principle in this product that is not deleted, including one whose add is still pending. The playbook list shows that principle only after it is accepted, with no second playbook proposal. Another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn is **422**. A playbook holds at least one principle. Removing the last one is **422**. Delete and remove set `removed_at` and do not change the principle, its revisions, or its links. A duplicate live name is **409**. A principle already in the playbook is **409**.
 
 ## Confirmation review
 
@@ -327,7 +327,7 @@ A playbook is a named group of principles on one product. These routes are also 
 
 | Need | Call | Notes |
 | --- | --- | --- |
-| List playbooks | `GET /api/products/{productId}/principles/playbooks` | Each item has `id`, `name`, `createdAt`, `updatedAt`, `principleCount`, and `principles` (living principles in position order). |
+| List playbooks | `GET /api/products/{productId}/principles/playbooks` | Each item has `id`, `name`, `createdAt`, `updatedAt`, `principleCount`, and `principles` (accepted principles in position order). A pending member stays off this list until that principle is accepted. |
 | Read one | `GET /api/products/{productId}/principles/playbooks/{playbookId}` | Same body as one list item. |
 | Create | `POST /api/products/{productId}/principles/playbooks` | Body: `{ name, principleIds, mode? }`. `principleIds` are uuids or PRN human ids, at least one. |
 | Rename | `PATCH /api/products/{productId}/principles/playbooks/{playbookId}` | Body: `{ name, mode? }`. |
@@ -335,7 +335,7 @@ A playbook is a named group of principles on one product. These routes are also 
 | Add a principle | `POST /api/products/{productId}/principles/playbooks/{playbookId}/principles` | Body: `{ principleId, mode? }`. `principleId` is a uuid or PRN human id. |
 | Remove a principle | `DELETE /api/products/{productId}/principles/playbooks/{playbookId}/principles/{principleId}` | `mode` is a query parameter. `principleId` is a uuid or PRN human id. Sets `removed_at` on the membership. Does not change the principle. |
 
-A playbook holds at least one principle. Creating one with none, or removing the last principle, is **422** `playbook_needs_a_principle`. A duplicate live name is **409** `playbook_name_taken`. A principle already in the playbook is **409** `already_in_playbook`. Only a living, accepted principle (`proposed` or `approved`) recorded in this product can be added; a still-pending (`unapproved`) principle, or one that is obsolete, deleted, or not a principle in this product, is **422** `principle_not_in_product`. An empty or too-long name (more than 255 characters) is **422** `playbook_name_invalid`. Adoption does not change a playbook.
+A playbook holds at least one principle. Creating one with none, or removing the last principle, is **422** `playbook_needs_a_principle`. A duplicate live name is **409** `playbook_name_taken`. A principle already in the playbook is **409** `already_in_playbook`. Create and add accept a pending (`unapproved`) principle in this product; the list shows it only after it is accepted. Another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn is **422** `principle_not_in_product`. An empty or too-long name (more than 255 characters) is **422** `playbook_name_invalid`. Adoption does not change a playbook.
 
 ## Status, confirmation, and development-phase routes
 
@@ -369,7 +369,7 @@ Ideation Hub is a requirements workspace built on **design controls**: a traceab
 - **Design & Implementation** (`SD-NNN`, `UXD-NNN`, `CD-NNN`, `IMPL-NNN`) — System Design, UX Design (`mockupUrl`), Component Design, and Implementation (`repoPath`, `prUrl`, `commitSha`).
 - **Verification & Validation Tests** (`VT-NNN`, `VER-NNN`, `UT-NNN`) — Validation Tests (check User Needs and Business Needs), Verification Tests (check Product Requirements, designs, and implementations), and Unit Tests (`testPath`, `lastResult`: `pass` | `fail` | `not_run`). `passed` and `failed` are accepted spellings of the last result.
 
-A **playbook** is a named group of principles on one product. It is not a requirement type and has no human ID. A product can have zero or more playbooks. Each playbook has a name and lists the living principles it holds, in order. A principle can sit in more than one playbook. A playbook holds at least one principle. Membership is not adoption: putting a principle in a playbook does not adopt it, and adopting or stopping a principle does not change its playbooks.
+A **playbook** is a named group of principles on one product. It is not a requirement type and has no human ID. A product can have zero or more playbooks. Each playbook has a name and lists the accepted principles it holds, in order. A pending principle can already be a member and is left off that list until it is accepted. A principle can sit in more than one playbook. A playbook holds at least one principle. Membership is not adoption: putting a principle in a playbook does not adopt it, and adopting or stopping a principle does not change its playbooks.
 
 How to write a good title or body is the requirements skill's rubric, not this file.
 
