@@ -25,7 +25,7 @@ The record templates, tags, and titles are `design-elements.md`. Link direction 
    - one IMPL per component, naming the code location, the main classes or modules, and the tests (template in `design-elements.md`).
 6. **Link them.** Each Product Requirement the code delivers is `realized_by` the container SD, decision SD, or UXD that delivers it. A Product Requirement never links to a CD directly. Containers and decisions refine the context SD. Components hang under their container (`SD realized_by CD`); interfaces and data models refine their component (`CD refined_by CD`); implementations realize their component (`CD realized_by IMPL`).
 7. **Dry run, then file** as `write-protocol.md` describes. A passing dry run returns nothing, so show your own plan. For more than about 50 records, split the push by container so each call stays readable and a failure is easy to locate.
-8. **Validate** with `validation.md`. Expect records whose only inbound link joins two pending records to look orphaned until both ends are accepted; report them as "linked by proposal", not as orphans.
+8. **Validate** with `validation.md`. Records whose only inbound link is pending look orphaned in the accepted view; read with `includePending: true` and report them as "linked by proposal", not as orphans.
 9. **Report.** Give the record ids by kind, the requirements linked and not linked, the requirement gaps, the open questions written into the records, and the order in which to accept (parents before children, so links between two new records are written).
 
 ## What not to do

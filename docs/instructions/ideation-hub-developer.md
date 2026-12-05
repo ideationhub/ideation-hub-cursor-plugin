@@ -217,7 +217,7 @@ The record templates, tags, and titles are `design-elements.md`. Link direction 
    - one IMPL per component, naming the code location, the main classes or modules, and the tests (template in `design-elements.md`).
 6. **Link them.** Each Product Requirement the code delivers is `realized_by` the container SD, decision SD, or UXD that delivers it. A Product Requirement never links to a CD directly. Containers and decisions refine the context SD. Components hang under their container (`SD realized_by CD`); interfaces and data models refine their component (`CD refined_by CD`); implementations realize their component (`CD realized_by IMPL`).
 7. **Dry run, then file** as `write-protocol.md` describes. A passing dry run returns nothing, so show your own plan. For more than about 50 records, split the push by container so each call stays readable and a failure is easy to locate.
-8. **Validate** with `validation.md`. Expect records whose only inbound link joins two pending records to look orphaned until both ends are accepted; report them as "linked by proposal", not as orphans.
+8. **Validate** with `validation.md`. Records whose only inbound link is pending look orphaned in the accepted view; read with `includePending: true` and report them as "linked by proposal", not as orphans.
 9. **Report.** Give the record ids by kind, the requirements linked and not linked, the requirement gaps, the open questions written into the records, and the order in which to accept (parents before children, so links between two new records are written).
 
 ## What not to do
@@ -859,7 +859,7 @@ Revision pins and staleness are defined in the platform schema. Use them to find
 Run these from Ideation Hub data (`ih_get_chain` with `includePending: false` for accepted state, and again with `includePending: true` for the state including your proposals). Report each result as **verified**, because it comes straight from data.
 
 1. **Coverage:** every in-scope PRD (including NFRs) has at least one outbound `realized_by` to an SD, UXD or IMPL. List the PRDs with none.
-2. **Justification:** every SD, UXD, CD and IMPL has at least one inbound `realized_by` or `refined_by` from a PRD or a broader design. A link between two pending records is hidden until both are accepted, so a new record whose only inbound link is such a link looks orphaned; check your own push results and report it as "linked by proposal", not as an orphan. List real orphans. An orphan is either justified (add the missing link) or unnecessary (propose `obsolete` after the user confirms).
+2. **Justification:** every SD, UXD, CD and IMPL has at least one inbound `realized_by` or `refined_by` from a PRD or a broader design. A pending link is left out of the chain unless you pass `includePending: true`, so a new record whose only inbound link is pending looks orphaned in the accepted view; report it as "linked by proposal", not as an orphan. List real orphans. An orphan is either justified (add the missing link) or unnecessary (propose `obsolete` after the user confirms).
 3. **Direction:** every link touching a design matches the table above. List violations.
 4. **Staleness:** every link touching a design pins the current revision of both ends. List stale links with old and new revision.
 5. **Open items:** every design record still tagged `arch.assumption` or `arch.open-question`.
@@ -966,7 +966,7 @@ Never call a predicted or judgement finding verified. Never say a design "meets"
 
 Run the seven checks in `traceability.md` ("Checks you run"): coverage, justification, direction, staleness, open items, NFR response, verification. Use `ih_get_chain` (`includePending: false`, then `true`) scoped by tag when possible.
 
-Report pending designs separately from accepted ones. A PRD covered only by a pending SD is "covered by proposal", not covered. A link between two pending records does not appear in `ih_get_chain` until both are accepted, so take those links from your push results and report the records they justify as "linked by proposal". Tell the user to accept parents (context and container SDs) before children so those links are written.
+Report pending designs separately from accepted ones. A PRD covered only by a pending SD is "covered by proposal", not covered. A pending link appears only in the `includePending: true` read, marked pending; report the records it justifies as "linked by proposal". Tell the user how acceptance works: accepting a record accepts its pending links where it is the source, and every other link (for example `PRD realized_by SD`) is its own Review item that can be accepted only once both records are accepted. Accept records first, then their links.
 
 ## Step 2 — Qualitative review
 

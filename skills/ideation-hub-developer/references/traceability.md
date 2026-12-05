@@ -43,7 +43,7 @@ Revision pins and staleness are defined in the platform schema. Use them to find
 Run these from Ideation Hub data (`ih_get_chain` with `includePending: false` for accepted state, and again with `includePending: true` for the state including your proposals). Report each result as **verified**, because it comes straight from data.
 
 1. **Coverage:** every in-scope PRD (including NFRs) has at least one outbound `realized_by` to an SD, UXD or IMPL. List the PRDs with none.
-2. **Justification:** every SD, UXD, CD and IMPL has at least one inbound `realized_by` or `refined_by` from a PRD or a broader design. A link between two pending records is hidden until both are accepted, so a new record whose only inbound link is such a link looks orphaned; check your own push results and report it as "linked by proposal", not as an orphan. List real orphans. An orphan is either justified (add the missing link) or unnecessary (propose `obsolete` after the user confirms).
+2. **Justification:** every SD, UXD, CD and IMPL has at least one inbound `realized_by` or `refined_by` from a PRD or a broader design. A pending link is left out of the chain unless you pass `includePending: true`, so a new record whose only inbound link is pending looks orphaned in the accepted view; report it as "linked by proposal", not as an orphan. List real orphans. An orphan is either justified (add the missing link) or unnecessary (propose `obsolete` after the user confirms).
 3. **Direction:** every link touching a design matches the table above. List violations.
 4. **Staleness:** every link touching a design pins the current revision of both ends. List stale links with old and new revision.
 5. **Open items:** every design record still tagged `arch.assumption` or `arch.open-question`.

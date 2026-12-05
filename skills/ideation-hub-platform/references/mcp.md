@@ -30,10 +30,12 @@ The developer skill always passes `mode: "suggest"` on design and implementation
 
 ### Trace link review
 
-- **One end is a pending add:** a Suggest link is stored with that requirement (`outcome: "bundled"`, `bundledWith` is its Human Readable Durable ID), either direction. No standalone Review item. It shows on that requirement's Review card. Accept keeps it and records `approvedLinks`. Reject or withdraw of the add hides it. A requirement with only a pending edit counts as existing.
-- **Both ends exist:** the link is its own Review item (`outcome: "proposed"`, `proposalId`). Accept applies the add or the soft-remove. Reject and withdraw leave the trace unchanged.
-- **Both ends are pending adds:** one pending proposal, not bundled and not shown in standalone Review while either end is pending. Accepting one end does not approve the other. Accepting the link early is **409** `ends_pending`. The trace is written when the last pending end is accepted.
-- Direct edit writes the row (`outcome: "applied"`). Read-only is **403**. Removing a link: Suggest files a removal proposal; direct edit soft-removes it.
+A Suggest link is a real trace-link row in a pending state. Live reads, the chain, validation, and coverage leave it out. `ih_get_chain`, `ih_get_requirement`, and `GET /api/trace-links` return it, marked pending with the proposal that carries it, only when you pass `includePending: true`.
+
+- **Link from a pending add:** carried by that requirement's proposal (`outcome: "bundled"`, `bundledWith` is its Human Readable Durable ID) and shown on its Review card. Accepting the requirement accepts the links where it is the **source**, unless the reviewer accepts it without them (`includeUpstreamLinks: false`), which moves each link to its own Review item. Reject or withdraw of the add closes them. A requirement with only a pending edit counts as existing.
+- **Link into a pending add, or between existing requirements:** its own Review item (`outcome: "proposed"`, `proposalId`). Accepting the record at the target end never accepts it. While either end is still a pending add, accepting the link is **409** `ends_pending`, so accept the records first, then the links.
+- Removing a pending link closes the row outright; the proposal that carried it reflects that. Removing a live link: Suggest files a removal proposal; direct edit soft-removes it.
+- Direct edit writes the row (`outcome: "applied"`). Read-only is **403**.
 
 Soft delete is a proposal for Suggest, and applies immediately when that credential has direct edit.
 
