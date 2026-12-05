@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 (2026-12-05) — beta
+
+- New phase I and `references/as-built.md`: document the design of an existing system from its code. Records are tagged `as-built`, describe the existing stack as fact, link only requirements the code delivers, and report built behaviour with no requirement as a gap. IMPL records for existing code are filed as proposals; `design-elements.md` has an IMPL template.
+- Link rules now match the server. Read `GET /api/v0/link-pairs` once per session and file no pair it lacks. `SD refined_by CD`, `SD|UXD realized_by IMPL`, design `checked_by VER`, and `CD checked_by UT` arrive with the server release that brings the catalog to 40 rows; until then `traceability.md` gives the fallback link. A Product Requirement never links directly to a CD, so coverage counts SD, UXD, and IMPL.
+- Set `implementedAt` when filing an IMPL for existing code; an edit cannot add it, and without it the Implementation never counts toward derived completeness.
+- `parentId` on an SD, UXD, CD, or IMPL writes `realized_by`; never use a CD parent for a CD or an SD parent for an SD.
+- A passing bulk dry run returns nothing, so show your own plan. Map push results to refs by order. Split pushes above about 50 records.
+- Pending links are real rows (API change on 2026-12-05). Validation reads them with `includePending: true`, reports records joined only by a pending link as "linked by proposal", and tells the user to accept records first, then their link items.
+- When `ih_list_applicable_principles` returns none, read the product's Principle records and ask which apply.
+- `skills/ideation-hub-system-design/SKILL.md` metadata version tracks this release.
+
 ## 0.5.5 (2026-11-29) — beta
 
 - When you build or change a verification test, record its implementation status directly with `ih_record_status_assessment` (`unimplemented`, `partially_implemented`, or `fully_implemented` only; test coverage is rejected). Each revision keeps its own status, and a new revision starts unimplemented. Who set it and when is in `ih_get_revision_status`.

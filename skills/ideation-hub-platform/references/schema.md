@@ -58,27 +58,41 @@ The server checks direction strictly only on some paths. Check direction before 
 
 ### Allowed pairs
 
-Allowed upward relationships (the more specific record traces up to the broader one). A Business Objective is also called a Business Need.
+The server keeps the allowed pairs as rows and refuses any other link with **422** `link_pair_not_allowed`. The live list is `GET /api/v0/link-pairs` (also `/api/trace-link-pairs`), readable with the `read` permission. Each row has `sourceType`, `linkType`, `targetType`, and `enabled`. A disabled row keeps old links readable and blocks new ones. **When this file and that list disagree, the list wins.** Read it once per session before you file links, and do not file a pair it lacks.
 
-- Requirement → Principle (`respects`). The source is the requirement and the target is the Principle. The inverse is shown as Respected by.
-- Product Requirement → Business Objective and User Need
-- User Need → User Profile
-- System Design → Product Requirement
-- UX Design → Product Requirement
-- Component Design → System Design
-- Implementation → Component Design, UX Design, and System Design
-- Verification Test → Product Requirement, UX Design, System Design, Component Design, and Implementation
-- Validation Test → User Need and Business Objective
-- Unit Test → Implementation and Component Design
+The table below is the stored direction (source → target). A Business Objective is also called a Business Need.
 
-**Hard rule:** a Product Requirement never links directly to a User Profile. It reaches a profile only through a User Need. A User Profile is never linked to a design. A design is never `checked_by` a Validation Test. Validation Tests check User Needs and Business Needs. Verification Tests and Unit Tests check designs. The developer skill states which of those design test links it records.
+| Source | Link | Target |
+| --- | --- | --- |
+| User Need | `addresses` | Business Need, User Profile (`targetProfileId`) |
+| Product Requirement | `addresses` | User Need, Business Need |
+| Any requirement type | `respects` | Principle |
+| Business Need, User Need, Product Requirement | `refined_by` | the same type |
+| Product Requirement | `realized_by` | System Design, UX Design, Implementation |
+| System Design | `refined_by` | System Design, Component Design ¹ |
+| UX Design | `refined_by` | UX Design |
+| System Design, UX Design | `realized_by` | Component Design |
+| System Design, UX Design ¹ | `realized_by` | Implementation |
+| Component Design | `refined_by` | Component Design |
+| Component Design | `realized_by` | Implementation |
+| User Need | `checked_by` | Validation Test |
+| Product Requirement | `checked_by` | Verification Test |
+| System Design, UX Design, Component Design, Implementation ¹ | `checked_by` | Verification Test |
+| Implementation | `checked_by` | Unit Test |
+| Component Design ¹ | `checked_by` | Unit Test |
+| Validation Test, Verification Test, Unit Test | `refined_by` | the same type |
 
-Which of those design links a particular plugin creates is that plugin's procedure. This file is the allowed set.
+¹ Added in the server release that brings the catalog to 40 rows. Until `GET /api/v0/link-pairs` lists the row, file the nearest allowed link instead: `SD realized_by CD` for `SD refined_by CD`; `SD/UXD realized_by CD` then `CD realized_by IMPL` for an implementation; `PRD checked_by VER` for a design's Verification Test; `IMPL checked_by UT` for a component's Unit Test.
+
+**Hard rules:** a Product Requirement never links directly to a User Profile; it reaches a profile only through a User Need. A Product Requirement never links directly to a Component Design; it reaches one through a System Design or UX Design. A User Profile is never linked to a design. A design is never `checked_by` a Validation Test. Validation Tests check User Needs.
+
+Which of these links a particular skill creates is that skill's procedure. This file is the allowed set.
 
 ### `parentId` on a new record
 
 - A Product Requirement takes `parentId` or `unId`. Accept writes `addresses` to that User Need.
-- `parentId` on an SD, UXD, or CD writes `parent realized_by` the new record. Use it for the first justifying link. Do not also send that same link in `links` (`duplicate_link`).
+- `parentId` on an SD, UXD, CD, or IMPL writes `parent realized_by` the new record. `parentId` on a VT, VER, or UT writes `parent checked_by` the new record. The pair must be a row in the table above: a Product Requirement for an SD, UXD, or IMPL; an SD or UXD for a CD; a CD (or an SD or UXD, once allowed) for an IMPL. Never pass a CD as the parent of a CD, or an SD as the parent of an SD: `realized_by` between them is not a pair. Leave `parentId` out and send `CD refined_by CD` or `SD refined_by SD` in `links`.
+- Use `parentId` for the first justifying link. Do not also send that same link in `links` (`duplicate_link`).
 
 ### Revision pins
 

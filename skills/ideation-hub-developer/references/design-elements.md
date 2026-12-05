@@ -10,12 +10,13 @@ The design types are **System Design (SD)**, **Component Design (CD)** and **UX 
 | --- | --- | --- | --- |
 | System context and boundary, architectural style | SD | `arch.context` | `PRD realized_by SD` for each in-scope PRD, including NFRs |
 | Subsystem / container (a separately deployed or run unit) | SD | `arch.container` | `SD(context) refined_by SD(container)`, and `PRD realized_by SD(container)` for the PRDs it delivers |
-| Architecture decision | SD | `arch.decision` | `PRD realized_by SD(decision)` for its drivers, and `SD(decision) refined_by SD/CD` for each element it shapes |
+| Architecture decision | SD | `arch.decision` | `PRD realized_by SD(decision)` for its drivers, `SD(context) refined_by SD(decision)`, then `SD(decision) refined_by SD` for each container it shapes and `SD(decision) realized_by CD` for each component it shapes (`refined_by CD` once the server lists that pair) |
 | Component | CD | `arch.component` | `SD realized_by CD`, and `CD refined_by CD` for sub-components |
 | Interface or API contract | CD | `arch.interface` | `CD(owner) refined_by CD(interface)`, or `SD realized_by CD(interface)` when it belongs to a container |
-| Data model | CD | `arch.data` | `SD or CD refined_by CD(data)` |
+| Data model | CD | `arch.data` | `CD(owner) refined_by CD(data)`, and `SD(store container) realized_by CD(data)` when a container owns the store |
 | Screens and flows | UXD | `arch.ux` | `PRD realized_by UXD`; `mockupUrl` when a mockup exists |
-| Product-level constraint or NFR | Stays a PRD tagged `NFR`. Never authored by this skill | `NFR` | `PRD(NFR) realized_by` each SD/CD that responds to it |
+| Implementation (code that exists) | IMPL | `as-built` when documenting existing code | `CD realized_by IMPL`; `repoPath`, `commitSha`, `prUrl`, and `implementedAt` when known. While implementing, record status instead of filing an IMPL (`implementation.md`) |
+| Product-level constraint or NFR | Stays a PRD tagged `NFR`. Never authored by this skill | `NFR` | `PRD(NFR) realized_by` each SD or UXD that responds to it. A PRD never links to a CD; reach the CD through its SD |
 | Principle | A Principle (`PRN`). The broadest record. Never authored by this skill | — | A requirement `respects` the Principle. The source is the requirement and the target is the Principle. Inverse: Respected by. This skill does not create that link |
 | Technical constraint found during design | "Constraints" section in the affected SD; its own SD only if it cuts across the system | `arch.constraint` | as the record it sits in |
 | Safety constraint | Follow the requirements skill's `references/stpa.md` | `STPA` | per STPA |
@@ -35,6 +36,7 @@ Do not split a design into more records than it needs.
 - A component with no separate interface or data worth reviewing on its own stays a bullet in its parent SD or CD.
 - An interface or data model gets its own CD only when another component or an implementation agent needs to read it on its own, or when it changes on a different schedule.
 - A decision gets its own SD only when it is hard to reverse or contested. Small decisions are a line in the "Key decisions" section of the context SD.
+- An IMPL records one component's code, not one file. Give it its own record only when the component has a CD; otherwise name the code in the CD body.
 
 ## Titles
 
@@ -163,6 +165,18 @@ Keep the contract precise enough for an implementation agent, but do not write c
 
 Use only when the scope includes user-facing flows and the user wants them designed here. State the screens or flows, the states each handles, and the PRDs' observable behaviour they deliver. Put the mockup link in `mockupUrl`.
 
+### Implementation (IMPL), when documenting existing code
+
+Title the code, not the requirement: "Search package", "Proposal service and review controllers". Set `repoPath` to the main directory or file, `commitSha` to the commit you read, `prUrl` when one pull request introduced it, and `implementedAt` to that commit's date (ISO 8601). Set `implementedAt` on create: an edit cannot add it later, and an Implementation without it never counts toward a requirement's derived completeness.
+
+```markdown
+**Code.** <main classes, modules, or files and what each does, one line each>
+
+**Tests.** <test classes or files that exercise it>
+
+**Source.** <repository URL> at commit `<short sha>`.
+```
+
 ## Filing order
 
-File parents before children so links can name them. In one `ih_propose_bulk_push`, give each new item a `ref` and use the refs in `links`. See `write-protocol.md`.
+File parents before children so links can name them. In one `ih_propose_bulk_push`, give each new item a `ref` and use the refs in `links`. Use `parentId` only where the platform schema says it writes an allowed pair; for a CD under a CD, or an SD under an SD, leave `parentId` out and send `refined_by` in `links`. See `write-protocol.md`.

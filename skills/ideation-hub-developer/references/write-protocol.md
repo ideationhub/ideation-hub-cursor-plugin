@@ -21,7 +21,7 @@ Never author or edit a Business Need, User Need, Product Requirement, or a test'
 1. **Read.** `ih_get_requirement` on each record you will change, and on each link target. Note `revision`, `status`, `tags` and `pendingProposal`.
 2. **Plan.** List each change: new record, edit, link add or remove, lifecycle action. Give a one-line reason and the justifying IDs for each.
 3. **Confirm.** Show the plan. Changes the user explicitly asked for need no second confirmation. Changes you recommend, and every change to an accepted record, need the user's yes.
-4. **Dry run.** For new records, call `ih_propose_bulk_push` with `dryRun: true`, `mode: "suggest"` and the same items and links you will file. A dry run stores nothing. It does **not** check link direction; do that yourself (`traceability.md`). Single-record edits can use `ih_validate_against_trace` with `proposedPayload`.
+4. **Dry run.** For new records, call `ih_propose_bulk_push` with `dryRun: true`, `mode: "suggest"` and the same items and links you will file. A dry run stores nothing. It does **not** check link direction or allowed pairs; check both yourself against `GET /api/v0/link-pairs` (`traceability.md`). A passing dry run returns empty `items` and `links`, so the plan you show the user is your own list of records and links, not the server's reply. For a large push, keep the payload in a file and send the same file for the dry run and the real push, and split pushes above about 50 records by container. Single-record edits can use `ih_validate_against_trace` with `proposedPayload`.
 5. **File.** Repeat the call without `dryRun`, with `mode: "suggest"`. For edits, use `ih_propose_edit` with `mode: "suggest"` and `expectedRevision`.
 6. **Report.** For each result: proposal `id`, kind (add, edit, link, obsolete…), reserved human ID or target ID, link outcome, and the `reviewUrl`. Say that a person must Accept on www.ideationhub.me (avatar → Agent proposals, or the product's Review tab).
 
@@ -43,7 +43,8 @@ On 409 or 422, follow the platform `mcp.md`: amend the pending proposal, re-read
 }
 ```
 
-- `parentId` on an SD, UXD or CD writes `parent realized_by item`, as the platform schema states. Use `parentId` for the first justifying link, and `links` for the rest. Never list the same link twice.
+- `parentId` on an SD, UXD, CD or IMPL writes `parent realized_by item`, as the platform schema states. Use `parentId` for the first justifying link, and `links` for the rest. Never list the same link twice. Never use a CD as the parent of a CD or an SD as the parent of an SD; send `refined_by` in `links`.
+- The real push returns item results in the order sent. Map each `ref` to its `reservedHumanId` by position, and keep that map for the report and for later links.
 - `ref` values let later items and links name earlier items in the same call.
 - A real (non-dry) write requires `statement` on every item.
 - Titles must be unique within a type in the product.
@@ -72,6 +73,7 @@ Permission and outcome meanings are in the platform `mcp.md`. This is the behavi
 | --- | --- |
 | Read, search, validate, dry run | allowed |
 | New SD/CD/UXD, or a design test link | proposal (`mode: "suggest"`) |
+| IMPL record for existing code, when documenting as built (`as-built.md`) | proposal (`mode: "suggest"`) |
 | Implementation completeness on a Product Requirement | direct, with `ih_record_status_assessment` as `implementation.md` describes; 403 without `status:write` |
 | Implementation completeness on a verification test | direct, with `ih_record_status_assessment` (`implementationCompleteness` only) as `implementation.md` describes; 403 without `status:write` |
 | Test run results | direct, with `ih_record_test_runs` as `implementation.md` describes; 403 without `delivery:write`; never edit run results by hand |

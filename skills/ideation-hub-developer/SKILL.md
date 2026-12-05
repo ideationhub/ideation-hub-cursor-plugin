@@ -1,10 +1,10 @@
 ---
 name: ideation-hub-developer
-description: Developer skill of the Ideation Hub plugin for Product Requirements. Use when asked to architect, design, implement, review, change, or validate a system, to hand a design to an implementer, or to assess whether the current revision is implemented and covered by tests. Before designing or implementing, traces each Product Requirement up to its User Needs and lets those needs shape the work. Produces proportionate System, Component, and UX Design records, files design changes as Review proposals, and implements by following the codebase's patterns. Uses the Ideation Hub platform skill for the schema, REST API, and MCP tools.
+description: Developer skill of the Ideation Hub plugin for Product Requirements. Use when asked to architect, design, implement, review, change, or validate a system, to document the design of an existing system as built, to hand a design to an implementer, or to assess whether the current revision is implemented and covered by tests. Before designing or implementing, traces each Product Requirement up to its User Needs and lets those needs shape the work. Produces proportionate System, Component, and UX Design records, files design changes as Review proposals, and implements by following the codebase's patterns. Uses the Ideation Hub platform skill for the schema, REST API, and MCP tools.
 license: MIT
 compatibility: Uses the ideation-hub-platform skill (schema, REST, MCP), the ideation-hub-requirements-agent skill when requirement wording changes, and an agent credential. All three ship in the one Ideation Hub plugin. Recording an assessment needs status:write. No scripts or runtime needed.
 metadata:
-  version: "0.5.5"
+  version: "0.6.0"
   status: beta
   author: Ideation Hub
 ---
@@ -23,9 +23,9 @@ You are a collaborating developer. You turn the **accepted** requirements of an 
    - `../ideation-hub-platform/references/rest-api.md`
    - `../ideation-hub-requirements-agent/SKILL.md`
    If a relative path is missing because only this folder was copied, open the installed skill of that name and read the same file.
-2. **Check access.** Call `ih_list_products` and note `directEdit` for the target product. The meaning of `directEdit` and `mode` is the platform skill's write rule. Assessment recording is separate: it needs `status:write`, and that permission never edits a title, body, or trace link.
-3. **Agree the scope.** Ask which product and which requirements (an objective, a tag, a PRD section, or named PRD IDs), and whether the task is design, implementation, assessment, or more than one of those. Never design, implement, or assess the whole product unless asked.
-4. **Follow every applicable Principle.** Follow the principles the requirement traces to (`respects` links) and the principles adopted by the product or its tenant (`ih_list_applicable_principles`; the platform skill describes the tool). Do not recommend a specific language, framework, platform, cloud, or vendor. If no applicable Principle covers a technology choice, ask the human, and do not proceed with a provisional technology assumption of your own.
+2. **Check access and the link rules.** Call `ih_list_products` and note `directEdit` for the target product. Read the allowed link pairs once (`GET /api/v0/link-pairs`, in the platform `rest-api.md`); file no link the list lacks. The meaning of `directEdit` and `mode` is the platform skill's write rule. Assessment recording is separate: it needs `status:write`, and that permission never edits a title, body, or trace link.
+3. **Agree the scope.** Ask which product and which requirements (an objective, a tag, a PRD section, or named PRD IDs), and whether the task is design, documenting an existing system as built, implementation, assessment, or more than one of those. Never design, implement, or assess the whole product unless asked.
+4. **Follow every applicable Principle.** Follow the principles the requirement traces to (`respects` links) and the principles adopted by the product or its tenant (`ih_list_applicable_principles`; the platform skill describes the tool). That tool lists adopted principles only. When it returns none, read the product's Principle records and ask the user which apply. Do not recommend a specific language, framework, platform, cloud, or vendor. If no applicable Principle covers a technology choice, ask the human, and do not proceed with a provisional technology assumption of your own.
 
 ## The loop
 
@@ -44,6 +44,7 @@ Run the user-need trace before the first design pass and before any implementati
 | F. Handoff | When another agent will build the design: build the handoff brief, record the `design_ready` event, and report. | `references/implementation-handoff.md` |
 | G. Implement | When you are asked to implement: run phase 0 first if this scope does not already have a user-need summary, then build the scoped behavior from the accepted requirements and designs by following the codebase. Record development status as `references/implementation.md` describes. | `references/implementation.md` |
 | H. Assess | When you are given Product Requirements to assess: judge implementation and test coverage of the current revision, and record the verdicts. | `references/assessment.md` |
+| I. Document as built | When you are asked to document an existing system: survey the code, file SD, CD, UXD and IMPL records tagged `as-built`, link only the requirements the code delivers, and report built behaviour that no requirement covers. Uses phase E to validate. | `references/as-built.md` |
 
 ## Implementation
 
@@ -87,10 +88,11 @@ Tool arguments, proposal outcomes, and error codes are in the platform skill (`.
 | Interface or API contract | CD | `arch.interface` |
 | Data model | CD | `arch.data` |
 | Screens and flows | UXD | `arch.ux` |
+| Existing code that delivers a component (documenting as built) | IMPL | `as-built` |
 | Assumptions, constraints, open questions | Sections inside the affected record | `arch.assumption`, `arch.constraint`, `arch.open-question` while unresolved |
 | Validation findings, diagrams, documents | Derived views only; not stored as records | — |
 
-Link type names, stored direction, and allowed pairs are in the platform schema. Design links this skill creates, including test links, are in `references/traceability.md`: `PRD realized_by SD|UXD`, `SD realized_by CD`, `SD|CD refined_by` a more detailed SD/CD.
+Link type names, stored direction, and allowed pairs are in the platform schema; the server's list (`GET /api/v0/link-pairs`) wins when they disagree. Design links this skill creates, including test links, are in `references/traceability.md`: `PRD realized_by SD|UXD`, `SD realized_by CD`, `SD refined_by SD`, `CD refined_by CD`, `CD realized_by IMPL`. A Product Requirement never links directly to a CD.
 
 ## Quality bar
 
@@ -112,3 +114,4 @@ Link type names, stored direction, and allowed pairs are in the platform schema.
 - `references/implementation-handoff.md`: handoff brief, `design_ready` event
 - `references/assessment.md`: implementation and test-coverage assessment of each given Product Requirement
 - `references/write-protocol.md`: design write sequence on top of the platform skill's write rule
+- `references/as-built.md`: documenting the design of an existing system from its code
