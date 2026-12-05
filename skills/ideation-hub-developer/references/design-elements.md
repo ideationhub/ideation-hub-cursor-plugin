@@ -15,7 +15,7 @@ The design types are **System Design (SD)**, **Component Design (CD)** and **UX 
 | Interface or API contract | CD | `arch.interface` | `CD(owner) refined_by CD(interface)`, or `SD realized_by CD(interface)` when it belongs to a container |
 | Data model | CD | `arch.data` | `CD(owner) refined_by CD(data)`, and `SD(store container) realized_by CD(data)` when a container owns the store |
 | Screens and flows | UXD | `arch.ux` | `PRD realized_by UXD`; `mockupUrl` when a mockup exists |
-| Implementation (code that exists) | IMPL | `as-built` when documenting existing code | `CD realized_by IMPL`; `repoPath`, `commitSha`, and `prUrl` when known. While implementing, record status instead of filing an IMPL (`implementation.md`) |
+| Implementation (code that exists) | IMPL | `as-built` when documenting existing code | `CD realized_by IMPL`; `repoPath`, `commitSha`, `prUrl`, and `implementedAt` when known. While implementing, record status instead of filing an IMPL (`implementation.md`) |
 | Product-level constraint or NFR | Stays a PRD tagged `NFR`. Never authored by this skill | `NFR` | `PRD(NFR) realized_by` each SD or UXD that responds to it. A PRD never links to a CD; reach the CD through its SD |
 | Principle | A Principle (`PRN`). The broadest record. Never authored by this skill | — | A requirement `respects` the Principle. The source is the requirement and the target is the Principle. Inverse: Respected by. This skill does not create that link |
 | Technical constraint found during design | "Constraints" section in the affected SD; its own SD only if it cuts across the system | `arch.constraint` | as the record it sits in |
@@ -167,7 +167,7 @@ Use only when the scope includes user-facing flows and the user wants them desig
 
 ### Implementation (IMPL), when documenting existing code
 
-Title the code, not the requirement: "Search package", "Proposal service and review controllers". Set `repoPath` to the main directory or file, `commitSha` to the commit you read, and `prUrl` when one pull request introduced it.
+Title the code, not the requirement: "Search package", "Proposal service and review controllers". Set `repoPath` to the main directory or file, `commitSha` to the commit you read, `prUrl` when one pull request introduced it, and `implementedAt` to that commit's date (ISO 8601). Set `implementedAt` on create: an edit cannot add it later, and an Implementation without it never counts toward a requirement's derived completeness.
 
 ```markdown
 **Code.** <main classes, modules, or files and what each does, one line each>
