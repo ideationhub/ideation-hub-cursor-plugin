@@ -10,7 +10,7 @@ description: Shared Ideation Hub reference for record types, trace links, revisi
 license: MIT
 compatibility: Reference files only. No scripts. The Model Context Protocol server is https://api.ideationhub.me/api/mcp.
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
   author: Ideation Hub
 ---
 
@@ -29,7 +29,7 @@ Credential setup for a person is in `references/credentials.md`. The secret is n
 
 The developer and requirements skills reach these files at `../ideation-hub-platform/references/` from their own folders, so keep the skill folders side by side. The Ideation Hub plugin ships all three that way.
 
-Current: 1.2.1 (2026-11-30) — A pending principle can be added to a playbook or used when creating one. List and get show it only once that principle is accepted. **422** `principle_not_in_product` remains for another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn. 1.2.0 (2026-11-29) — Playbooks (named groups of principles) are in `references/schema.md`. REST routes are in `references/rest-api.md`. MCP tools `ih_list_principle_playbooks` and `ih_propose_principle_playbook` are in `references/mcp.md`. Membership is not adoption. 1.1.0 (2026-11-27) — Principle (`PRN`) and the `respects` link are in `references/schema.md`. Applicable principles, product adoption, principle conflicts, and the tenant-admin adoption note are in `references/mcp.md`. Full history: `CHANGELOG.md`.
+Current: 1.3.0 (2026-12-05) — Allowed link pairs are a table in `references/schema.md`, and `GET /api/v0/link-pairs` is the authority when they disagree. `parentId` writes `realized_by` or `checked_by` and must be an allowed pair. `references/mcp.md` notes what a passing bulk dry run returns, how to read `bundled`, and that `ih_list_applicable_principles` lists adopted principles only. 1.2.1 (2026-11-30) — A pending principle can be added to a playbook or used when creating one. List and get show it only once that principle is accepted. **422** `principle_not_in_product` remains for another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn. 1.2.0 (2026-11-29) — Playbooks (named groups of principles) are in `references/schema.md`. REST routes are in `references/rest-api.md`. MCP tools `ih_list_principle_playbooks` and `ih_propose_principle_playbook` are in `references/mcp.md`. Membership is not adoption. 1.1.0 (2026-11-27) — Principle (`PRN`) and the `respects` link are in `references/schema.md`. Applicable principles, product adoption, principle conflicts, and the tenant-admin adoption note are in `references/mcp.md`. Full history: `CHANGELOG.md`.
 
 # Source: references/credentials.md
 
@@ -103,9 +103,9 @@ Soft delete is a proposal for Suggest, and applies immediately when that credent
 | Tool | Permission | What it does |
 | --- | --- | --- |
 | `ih_list_products` | read | `{folderId?}`. Granted products (`directEdit` per product) and visible folders |
-| `ih_get_chain` | read | `{productId?, includePending?, includeObsolete?, tag?, tags?}`. Profiles, requirements, and links. `includePending` keeps unapproved rows. `includeObsolete` defaults to true; pass false for living records. Optional `tag` or `tags` (AND, case-insensitive) |
+| `ih_get_chain` | read | `{productId?, includePending?, includeObsolete?, tag?, tags?}`. Profiles, requirements, and links. `includePending` keeps unapproved rows. `includeObsolete` defaults to true; pass false for living records. Optional `tag` or `tags` (AND, case-insensitive). There is no type filter, and a whole product with full revisions can be hundreds of kilobytes: narrow by tag, or have your client write the result to a file and read it selectively |
 | `ih_search` | read | `{query, types?, status?, includePending?, tag?, tags?, limit?, cursor?, productId?}`. Hybrid meaning and keyword search across requirements, profiles, PRD sections, verification specs, evidence, and pending proposals. Returns each match with its best passage, `score`, and `matchReason`. An exact human id ranks first |
-| `ih_search_requirements` | read | `{query, types?, status?, productId?, limit?, tag?, tags?}`. Keyword listing by human id, title, and body. Not meaning-based. Tag filters are AND |
+| `ih_search_requirements` | read | `{query, types?, status?, productId?, limit?, tag?, tags?}`. Keyword listing by human id, title, and body. Not meaning-based. Tag filters are AND. `query` must not be empty (**422** `query is required`); to list every record of a type, use `ih_get_chain` and filter, or `ih_search` with `types` |
 | `ih_get_requirement` | read | `{id, productId?}`. Human id (`PRD-001`) or UUID, revision, design fields, tags, inbound and outbound links, `pendingProposal` (null or the one pending add or edit, including `payload` and `canAmend`), `pendingProposalIds` |
 | `ih_get_neighbors` | read | `{id, direction?: up\|down\|both, depth?, includePending?, includeObsolete?, productId?}`. `depth` defaults to 1. Pending neighbors are kept and obsolete ones dropped unless you pass otherwise |
 | `ih_validate_against_trace` | read | `{id?, proposedPayload?, productId?}`. Duplicate title, missing profile or parent, orphan. Does not write |
@@ -113,11 +113,11 @@ Soft delete is a proposal for Suggest, and applies immediately when that credent
 | `ih_list_sections` | read | PRD sections in order, with summaries |
 | `ih_propose_requirement` | suggest or edit | `{type, statement, title?, profileNameOrId?, parentId?, mockupUrl?, repoPath?, prUrl?, commitSha?, testPath?, lastResult?, tags?, mode?, productId?}`. Add BN/UN/PRD/PRN/SD/UXD/CD/IMPL/VT/VER/UT |
 | `ih_propose_edit` | suggest or edit | `{id, title?, statement?, expectedRevision?, proposalId?, mockupUrl?, repoPath?, prUrl?, commitSha?, testPath?, lastResult?, tags?, addLinks?, removeLinks?, addProfileIds?, removeProfileIds?, mode?, productId?}`. Revise. Amends the one pending add or edit on that requirement in place (`amended: true`, same `proposalId`). `addLinks` and `removeLinks` are arrays of `{type, targetId \| targetProfileId}`. On a User Need, `addProfileIds` and `removeProfileIds` are shorthand. Link changes apply with the edit at Accept. A conflict then is **409** `link_conflict` or `duplicate_link`. **409** `pending_proposal_exists` or `ambiguous_proposal`: amend or pass that `proposalId`. `expectedRevision` mismatch is **409**. A no-op is **422** |
-| `ih_propose_bulk_push` | suggest or edit | `{items, links?, dryRun?, mode?, productId?}`. `dryRun` does not persist or consume human ids. It checks types, required fields, duplicate titles, and that parents and link ends exist. It does not check link direction |
+| `ih_propose_bulk_push` | suggest or edit | `{items, links?, dryRun?, mode?, productId?}`. `dryRun` does not persist or consume human ids. It checks types, required fields, duplicate titles, and that parents and link ends exist. It does not check link direction or allowed pairs. A dry run that passes returns `items: []` and `links: []`; it does not echo planned ids or outcomes, so show the user your own plan. A dry run that fails returns the first problem as **422**. A real push returns one result per item, in the order sent (`reservedHumanId`, `proposalId`), and one per link (`outcome`); map each `ref` to its id by that order. Links between two new items come back `proposed` and stay hidden until both ends are accepted |
 | `ih_propose_profile` | suggest or edit | `{action: add\|edit, id?, name, roleIntent, mode?, productId?}` |
 | `ih_create_requirement` / `ih_update_requirement` | edit only | Direct aliases. Optional `tags`. Suggest-only is **403** |
 | `ih_set_tags` | edit only | `{id, tags, productId?}`. Replaces tags. Does not create a revision. Suggest-only is **403** |
-| `ih_link_requirements` | suggest or edit | `{sourceId, type: addresses\|respects\|realized_by\|checked_by\|refined_by, targetId?, targetProfileId?, productId?}`. Pass exactly one of `targetId` or `targetProfileId`. A User Need to User Profile link uses type `addresses` and `targetProfileId` only. `respects` runs from a requirement to a principle: the source is the requirement and the target is the principle. The inverse is shown as Respected by. Outcomes: `applied`, `bundled` (`bundledWith`), or `proposed` (`proposalId`). **422** `link_pair_not_allowed`, `profile_not_in_product`, or `link_target`. **409** `duplicate_link`. Proposing the same pending link again returns the existing proposal |
+| `ih_link_requirements` | suggest or edit | `{sourceId, type: addresses\|respects\|realized_by\|checked_by\|refined_by, targetId?, targetProfileId?, productId?}`. Pass exactly one of `targetId` or `targetProfileId`. A User Need to User Profile link uses type `addresses` and `targetProfileId` only. `respects` runs from a requirement to a principle: the source is the requirement and the target is the principle. The inverse is shown as Respected by. Outcomes: `applied`, `bundled` (`bundledWith`), or `proposed` (`proposalId`). Read `outcome`: a `bundled` result can also carry `applied: true`, which means the link was stored with the pending record, not that it is live. **422** `link_pair_not_allowed`, `profile_not_in_product`, or `link_target`. **409** `duplicate_link`. Proposing the same pending link again returns the existing proposal |
 | `ih_unlink_requirements` | suggest or edit | `{linkId?, sourceId?, type?, targetId?, targetProfileId?, productId?}`. Soft-remove by `linkId` or source + type + target. To remove a User Need to User Profile link, pass `targetProfileId` instead of `targetId`. Reject or withdraw leaves the link |
 | `ih_lifecycle_action` | suggest or edit | `{id, action, targetType?, reason?, mode?, productId?}`. Actions: `withdraw_proposal` (proposal id only), `withdraw_requirement`, `reopen_proposal` (withdrawn add-link at version 1), `reopen_requirement` (edit), `obsolete`, `delete_draft`, `reclassify` |
 | `ih_restore_draft_title` | suggest | Title-only repair of the caller's pending add. Does not change the proposal |
@@ -156,7 +156,7 @@ Tenant-wide adoption is done by a human tenant admin in the web app, not through
 | --- | --- |
 | `productId` | Granted product |
 
-Principles that apply to this product. Read. Each entry is an active adoption: `principleId`, `humanId`, `title`, `statement`, `revision`, `sourceProductId`, `sourceProductName`, `source` (`product` or `tenant`), `adoptionId`, and `adoptedAt`. `source` `product` is the product that recorded the principle. `source` `tenant` means the tenant adopted it, and that entry is included for every product in the tenant. A principle adopted at both scopes is listed once, with `source` `tenant`. Title, statement, revision, and source product name are returned even when this credential cannot open the product that recorded the principle. Ended adoptions are omitted.
+Principles that apply to this product. Read. Only adopted principles are listed: a principle recorded in the product but never adopted does not appear, so an empty list does not mean the product has no principles. When the list is empty or looks short, also read the product's Principle records (`ih_search` with `types: ["PRN"]`, or `ih_get_chain`) and ask the user which of them apply. Each entry is an active adoption: `principleId`, `humanId`, `title`, `statement`, `revision`, `sourceProductId`, `sourceProductName`, `source` (`product` or `tenant`), `adoptionId`, and `adoptedAt`. `source` `product` is the product that recorded the principle. `source` `tenant` means the tenant adopted it, and that entry is included for every product in the tenant. A principle adopted at both scopes is listed once, with `source` `tenant`. Title, statement, revision, and source product name are returned even when this credential cannot open the product that recorded the principle. Ended adoptions are omitted.
 
 ### Product adoption
 
@@ -287,6 +287,7 @@ This is the canonical REST reference for Ideation Hub. The developer and require
 | One requirement | `GET /api/requirements/{id}` (human id or UUID) |
 | Neighbors up/down the trace | `GET /api/requirements/{id}/neighbors?direction=up\|down` |
 | TraceLinks | `GET /api/trace-links` |
+| Allowed link pairs (the authority for which links can be filed) | `GET /api/v0/link-pairs` or `GET /api/trace-link-pairs` |
 | Profiles | `GET /api/products/{productId}/profiles`, `GET /api/profiles/{id}` |
 | Full Profile → UN → PRD chain | `GET /api/products/{productId}/chain` (or `GET /api/chain`) |
 
@@ -411,27 +412,41 @@ The server checks direction strictly only on some paths. Check direction before 
 
 ### Allowed pairs
 
-Allowed upward relationships (the more specific record traces up to the broader one). A Business Objective is also called a Business Need.
+The server keeps the allowed pairs as rows and refuses any other link with **422** `link_pair_not_allowed`. The live list is `GET /api/v0/link-pairs` (also `/api/trace-link-pairs`), readable with the `read` permission. Each row has `sourceType`, `linkType`, `targetType`, and `enabled`. A disabled row keeps old links readable and blocks new ones. **When this file and that list disagree, the list wins.** Read it once per session before you file links, and do not file a pair it lacks.
 
-- Requirement → Principle (`respects`). The source is the requirement and the target is the Principle. The inverse is shown as Respected by.
-- Product Requirement → Business Objective and User Need
-- User Need → User Profile
-- System Design → Product Requirement
-- UX Design → Product Requirement
-- Component Design → System Design
-- Implementation → Component Design, UX Design, and System Design
-- Verification Test → Product Requirement, UX Design, System Design, Component Design, and Implementation
-- Validation Test → User Need and Business Objective
-- Unit Test → Implementation and Component Design
+The table below is the stored direction (source → target). A Business Objective is also called a Business Need.
 
-**Hard rule:** a Product Requirement never links directly to a User Profile. It reaches a profile only through a User Need. A User Profile is never linked to a design. A design is never `checked_by` a Validation Test. Validation Tests check User Needs and Business Needs. Verification Tests and Unit Tests check designs. The developer skill states which of those design test links it records.
+| Source | Link | Target |
+| --- | --- | --- |
+| User Need | `addresses` | Business Need, User Profile (`targetProfileId`) |
+| Product Requirement | `addresses` | User Need, Business Need |
+| Any requirement type | `respects` | Principle |
+| Business Need, User Need, Product Requirement | `refined_by` | the same type |
+| Product Requirement | `realized_by` | System Design, UX Design, Implementation |
+| System Design | `refined_by` | System Design, Component Design ¹ |
+| UX Design | `refined_by` | UX Design |
+| System Design, UX Design | `realized_by` | Component Design |
+| System Design, UX Design ¹ | `realized_by` | Implementation |
+| Component Design | `refined_by` | Component Design |
+| Component Design | `realized_by` | Implementation |
+| User Need | `checked_by` | Validation Test |
+| Product Requirement | `checked_by` | Verification Test |
+| System Design, UX Design, Component Design, Implementation ¹ | `checked_by` | Verification Test |
+| Implementation | `checked_by` | Unit Test |
+| Component Design ¹ | `checked_by` | Unit Test |
+| Validation Test, Verification Test, Unit Test | `refined_by` | the same type |
 
-Which of those design links a particular plugin creates is that plugin's procedure. This file is the allowed set.
+¹ Added in the server release that brings the catalog to 40 rows. Until `GET /api/v0/link-pairs` lists the row, file the nearest allowed link instead: `SD realized_by CD` for `SD refined_by CD`; `SD/UXD realized_by CD` then `CD realized_by IMPL` for an implementation; `PRD checked_by VER` for a design's Verification Test; `IMPL checked_by UT` for a component's Unit Test.
+
+**Hard rules:** a Product Requirement never links directly to a User Profile; it reaches a profile only through a User Need. A Product Requirement never links directly to a Component Design; it reaches one through a System Design or UX Design. A User Profile is never linked to a design. A design is never `checked_by` a Validation Test. Validation Tests check User Needs.
+
+Which of these links a particular skill creates is that skill's procedure. This file is the allowed set.
 
 ### `parentId` on a new record
 
 - A Product Requirement takes `parentId` or `unId`. Accept writes `addresses` to that User Need.
-- `parentId` on an SD, UXD, or CD writes `parent realized_by` the new record. Use it for the first justifying link. Do not also send that same link in `links` (`duplicate_link`).
+- `parentId` on an SD, UXD, CD, or IMPL writes `parent realized_by` the new record. `parentId` on a VT, VER, or UT writes `parent checked_by` the new record. The pair must be a row in the table above: a Product Requirement for an SD, UXD, or IMPL; an SD or UXD for a CD; a CD (or an SD or UXD, once allowed) for an IMPL. Never pass a CD as the parent of a CD, or an SD as the parent of an SD: `realized_by` between them is not a pair. Leave `parentId` out and send `CD refined_by CD` or `SD refined_by SD` in `links`.
+- Use `parentId` for the first justifying link. Do not also send that same link in `links` (`duplicate_link`).
 
 ### Revision pins
 

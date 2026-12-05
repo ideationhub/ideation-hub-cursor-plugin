@@ -24,6 +24,7 @@ This is the canonical REST reference for Ideation Hub. The developer and require
 | One requirement | `GET /api/requirements/{id}` (human id or UUID) |
 | Neighbors up/down the trace | `GET /api/requirements/{id}/neighbors?direction=up\|down` |
 | TraceLinks | `GET /api/trace-links` |
+| Allowed link pairs (the authority for which links can be filed) | `GET /api/v0/link-pairs` or `GET /api/trace-link-pairs` |
 | Profiles | `GET /api/products/{productId}/profiles`, `GET /api/profiles/{id}` |
 | Full Profile → UN → PRD chain | `GET /api/products/{productId}/chain` (or `GET /api/chain`) |
 

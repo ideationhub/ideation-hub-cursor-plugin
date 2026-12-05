@@ -16,7 +16,7 @@ Never call a predicted or judgement finding verified. Never say a design "meets"
 
 Run the seven checks in `traceability.md` ("Checks you run"): coverage, justification, direction, staleness, open items, NFR response, verification. Use `ih_get_chain` (`includePending: false`, then `true`) scoped by tag when possible.
 
-Report pending designs separately from accepted ones. A PRD covered only by a pending SD is "covered by proposal", not covered.
+Report pending designs separately from accepted ones. A PRD covered only by a pending SD is "covered by proposal", not covered. A link between two pending records does not appear in `ih_get_chain` until both are accepted, so take those links from your push results and report the records they justify as "linked by proposal". Tell the user to accept parents (context and container SDs) before children so those links are written.
 
 ## Step 2 — Qualitative review
 

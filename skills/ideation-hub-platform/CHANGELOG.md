@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 (2026-12-05)
+
+- `schema.md` lists every allowed link pair as a table and names `GET /api/v0/link-pairs` as the authority. When this file and that list disagree, the list wins. The previous bullet list allowed pairs the server refused (Implementation → System Design or UX Design, Verification Test → designs, Unit Test → Component Design, Validation Test → Business Need).
+- Eight design pairs are marked as arriving with the server release that brings the catalog to 40 rows (`SD refined_by CD`, `SD|UXD realized_by IMPL`, `SD|UXD|CD|IMPL checked_by VER`, `CD checked_by UT`), each with the nearest allowed link to file until then.
+- A Product Requirement never links directly to a Component Design.
+- `parentId` writes `realized_by` for SD, UXD, CD, and IMPL, and `checked_by` for VT, VER, and UT. Never use a CD parent for a CD or an SD parent for an SD; send `refined_by` in `links`.
+- `mcp.md`: a passing bulk dry run returns empty `items` and `links`; a real push returns results in the order sent; `bundled` can carry `applied: true`; `ih_search_requirements` needs a non-empty query; `ih_get_chain` has no type filter; `ih_list_applicable_principles` lists adopted principles only, so read Principle records when it is empty.
+- `rest-api.md`: the link-pair read route.
+
 ## 1.2.1 (2026-11-30)
 
 - A pending (`unapproved`) principle in this product can be added to a playbook or used when creating one. List and get show accepted principles only; a pending member appears once that principle is accepted, with no second playbook proposal.
