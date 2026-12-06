@@ -23,7 +23,7 @@
 **From first idea to justified release confidence.**  
 Ideation Hub gives AI-assisted engineering teams a living system of record for product intent—connecting **Principles (`PRN`)**, **Business Needs (`BN`)**, **User Profiles**, **User Needs (`UN`)**, **Product Requirements (`PRD`)**, **System / UX / Component Designs (`SD`, `UXD`, `CD`)**, **Implementations (`IMPL`)**, and **Verification / Validation / Unit Tests (`VT`, `VER`, `UT`)** in a single traceable graph.
 
-This repository is one plugin, **Ideation Hub** (`ideation-hub`, 2.0.17). It ships the MCP server and three skills, side by side in `skills/`:
+This repository is one plugin, **Ideation Hub** (`ideation-hub`, 2.0.18). It ships the MCP server and three skills, side by side in `skills/`:
 
 1. **`ideation-hub-platform`** (1.4.0) — the one description of the schema, REST API, and Model Context Protocol tools, plus how to create an agent credential. Both other skills read it.
 2. **`ideation-hub-requirements-agent`** (1.8.0) — authoring workflow and writing rubrics for Business Needs, User Needs, and Product Requirements.
