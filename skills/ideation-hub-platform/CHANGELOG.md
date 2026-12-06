@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 (2026-12-06)
+
+- `mcp.md` documents agent impact reports: the four tools, when to file (once per task that read this product's records), the required sections (`workSummary`, `whyConsulted`, `movedTheNeedle`, `gaps`), optional `citations`, `sessionKey` and `idempotencyKey`, the citation shape (`targetId`, `targetProfileId` or `playbookId`; `role` `moved_the_needle` or `considered`; optional `revision` and `note`), the filing flow, and the 422 codes `citation_unresolved`, `citation_retired`, `citation_revision`, `citation_role`, `missing_section` and `section_too_long`.
+- Report search is its own tool, `ih_search_impact_reports`, with `section`, `agent`, `since` and `until` filters. `ih_search` and `ih_search_requirements` never return reports.
+- `rest-api.md`: impact report routes, cited-by routes and hotness. `schema.md`: a report is not a record type.
+
 ## 1.3.0 (2026-12-05)
 
 - `schema.md` lists every allowed link pair as a table and names `GET /api/v0/link-pairs` as the authority. When this file and that list disagree, the list wins. The previous bullet list allowed pairs the server refused (Implementation → System Design or UX Design, Verification Test → designs, Unit Test → Component Design, Validation Test → Business Need).

@@ -75,6 +75,22 @@ A playbook is a named group of principles on one product. These routes are also 
 
 A playbook holds at least one principle. Creating one with none, or removing the last principle, is **422** `playbook_needs_a_principle`. A duplicate live name is **409** `playbook_name_taken`. A principle already in the playbook is **409** `already_in_playbook`. Create and add accept a pending (`unapproved`) principle in this product; the list shows it only after it is accepted. Another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn is **422** `principle_not_in_product`. An empty or too-long name (more than 255 characters) is **422** `playbook_name_invalid`. Adoption does not change a playbook.
 
+## Impact report routes
+
+Impact reports are direct, append-only writes. They are not proposals and never change a requirement. MCP arguments, the citation shape, and the error codes are in `mcp.md` (Impact reports).
+
+| Need | Call |
+| --- | --- |
+| File a report (agent credential with read and suggest) | `POST /api/products/{productId}/impact-reports` |
+| List reports | `GET /api/products/{productId}/impact-reports?agent=&sessionKey=&citedId=&citedType=&since=&until=&includeHidden=&order=&cursor=&limit=` |
+| One report | `GET /api/products/{productId}/impact-reports/{id}` or `GET /api/impact-reports/{id}` (UUID or `IR-###`) |
+| Search report text only | `GET /api/products/{productId}/impact-reports/search?query=&section=&agent=&since=&until=&cursor=&limit=` |
+| Reports that cite a record | `GET /api/requirements/{id}/impact-citations`, `GET /api/profiles/{id}/impact-citations`, `GET /api/products/{productId}/principles/playbooks/{playbookId}/impact-citations` |
+| Hotness of cited requirements and principles | `GET /api/products/{productId}/hotness?window=&types=` |
+| Hide or show again (product owner, tenant admin, or direct edit) | `POST /api/impact-reports/{id}/hide` with optional `{reason}`, `POST /api/impact-reports/{id}/unhide` |
+
+`GET /api/products/{productId}/search` (product search) never returns a report.
+
 ## Status, confirmation, and development-phase routes
 
 These are direct writes or reads. They are not proposals. `status:write` never edits a title, a body, or a trace link. `delivery:write` records a development-phase event.

@@ -98,6 +98,10 @@ Which of these links a particular skill creates is that skill's procedure. This 
 
 Every link records `sourceRevision` and `targetRevision` (shown as `@n`). A link is **stale** when either record it connects now has a higher current revision than the pin. Staleness is how you find records reviewed against old text.
 
+## Impact reports are not records
+
+An impact report (`IR-001`, `IR-002`, …) is an agent's retrospective on how the product's records affected one task. It is not a requirement type: it has no revisions, no status words, no trace links and no Review proposal. Each of its citations points at a requirement, principle, User Profile or playbook and pins the revision the agent read. Tools and fields are in `mcp.md` (Impact reports).
+
 ## Tags and design fields
 
 Tags are a free-form list (`tags: string[]`). Each tag is 1–32 characters from letters, numbers, spaces, and `_-./`, at most 20, trimmed and de-duplicated without regard to case. Omit `tags` to leave them unchanged. `[]` clears them. Responses always include `tags` (an empty list when there are none). `ih_set_tags` and `PUT /api/requirements/{id}/tags` replace the list without a new revision. `tags` on an edit replaces the whole list.
