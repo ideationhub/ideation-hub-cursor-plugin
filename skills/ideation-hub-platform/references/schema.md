@@ -24,6 +24,8 @@ How to write a good title or body is the requirements skill's rubric, not this f
 
 Every requirement has a **Human Readable Durable ID** (`PRN-`, `BN-`, `UN-`, `PRD-`, `SD-`, `UXD-`, `CD-`, `IMPL-`, `VT-`, `VER-`, `UT-` + number, sequenced per type inside a Product) plus a UUID and a revision `@n`. Human Readable Durable IDs never get renumbered or reused. A former ID still resolves; the record shows its new ID. Profiles use `UP-` ids the same way.
 
+Every record, profile and playbook also has a UUID that never changes. A name, title or label is display text and can change, so it is never an identifier. Every relationship (trace link, playbook membership, adoption, conflict, tag application, impact citation) refers to UUIDs. A playbook has no human ID: address it by its UUID (`playbookId`), never by its name, and read the UUID from `ih_list_principle_playbooks`. A human ID or uuid is accepted as input and is resolved to the UUID before anything is stored.
+
 A revision label such as `@3` pins a version. Cite the ID, and the revision when the exact wording matters. Requirements are never hard-deleted.
 
 ## Status
