@@ -4,7 +4,7 @@ description: Developer skill of the Ideation Hub plugin for Product Requirements
 license: MIT
 compatibility: Uses the ideation-hub-platform skill (schema, REST, MCP), the ideation-hub-requirements-agent skill when requirement wording changes, and an agent credential. All three ship in the one Ideation Hub plugin. Recording an assessment needs status:write. No scripts or runtime needed.
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
   status: beta
   author: Ideation Hub
 ---
@@ -58,6 +58,18 @@ Record development status on each in-scope Product Requirement as `references/im
 
 A handoff brief is for another agent. Do not stop at handoff when you were asked to implement. Do not change a requirement. If the behavior you would write contradicts a Product Requirement, stop and report the difference to the user.
 
+## Impact report at the end of a task
+
+When you finish a design, implementation, assessment, or as-built task in which you read this product's records, file one impact report with `ih_submit_impact_report`. It is a direct, append-only write: not a proposal, never in Review, and it never changes a requirement. Fields, the citation shape, and error codes are in the platform `mcp.md` (Impact reports).
+
+- While you work, note each requirement, principle, User Need, User Profile and playbook you read, with the revision you read.
+- `workSummary`: what you built or designed. `whyConsulted`: what you needed from the records. `movedTheNeedle`: which records shaped your decisions and how. `gaps`: one paragraph on what was missing or insufficient; commentary only, so do not also propose a requirement from it unless the user asks.
+- Cite records that shaped a decision as `moved_the_needle` and records you checked without effect as `considered`, each with the revision you read and a one-line note.
+- Pass a `sessionKey` that is stable for this working session and an `idempotencyKey` unique to this filing.
+- Report the returned `IR-###` id to the user with the rest of your results.
+
+To learn from earlier work, search reports with `ih_search_impact_reports` (for example `section: "gaps"` for recurring gaps). Product search never returns reports.
+
 ## Assessment
 
 When you are given Product Requirements to assess, load `references/assessment.md` and follow it. It states how to judge each current revision, what to return, and how to record confirmation reviews and verdicts (PRD-180, applying PRD-026 and PRD-172, recorded as PRD-179 describes). Do not add rules that file does not state. Do not change a requirement because the code and the requirement disagree; report the difference.
@@ -75,6 +87,7 @@ Tool arguments, proposal outcomes, and error codes are in the platform skill (`.
 - **Never fabricate.** Every ID you cite must come from a read in this conversation. Never invent a requirement, a link or a constraint the requirements do not state; label your own ideas as recommendations.
 - **Direct writes that are not proposals.** At handoff, call `ih_record_development_phase_event` (`phase: "design_ready"`) for each in-scope Product Requirement. While implementing, record `implementation_started`, `implementation_complete`, `merged_to_main`, and `deploy_completed` as `references/implementation.md` describes, and record implementation completeness on each Product Requirement you work on with `ih_record_status_assessment`. When you build or change a verification test, set that test's implementation status the same way. After you run tests, record each run with `ih_record_test_runs`. Phase events and test runs need `delivery:write`. When assessing, and after shipping work you implemented, record confirmation reviews and status assessments as `references/assessment.md` describes. Those need `status:write` and never change a title, body, or trace link. If a call returns 403, tell the user which permission is missing and continue. Never work around it.
 - Agents cannot Accept or Reject. After every design write, report each proposal id, kind, outcome (`bundled`, `proposed` or `applied`) and target, and point to Review on www.ideationhub.me.
+- **Impact report.** At the end of a task that read this product's records, file one `ih_submit_impact_report` (needs read and suggest). It is direct and append-only, and never changes a requirement. A 403 means a missing permission: tell the user and continue.
 - Never print, log or store credentials or tokens.
 
 ## Where design goes (summary; full mapping in `references/design-elements.md`)

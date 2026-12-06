@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 (2026-12-06)
+
+- `mcp.md` documents agent impact reports: the four tools, when to file (once per task that read this product's records), the required sections (`workSummary`, `whyConsulted`, `movedTheNeedle`, `gaps`), optional `citations`, `sessionKey` and `idempotencyKey`, the citation shape (`targetId`, `targetProfileId` or `playbookId`; `role` `moved_the_needle` or `considered`; optional `revision` and `note`), the filing flow, and the 422 codes `citation_unresolved`, `citation_retired`, `citation_revision`, `citation_role`, `missing_section` and `section_too_long`.
+- Report search is its own tool, `ih_search_impact_reports`, with `section`, `agent`, `since` and `until` filters. `ih_search` and `ih_search_requirements` never return reports.
+- `rest-api.md`: impact report routes, cited-by routes and hotness. `schema.md`: a report is not a record type.
+
 ## 1.3.1 (2026-12-06)
 
 - When two principles conflict, the higher principle priority wins if both carry one (1 to 5, no zero). Equal or missing priorities are not auto-resolved: ask the user who is acting (normally the product owner) and record the choice for the product with `ih_propose_principle_conflict`. An already-recorded conflict priority still decides that pair.

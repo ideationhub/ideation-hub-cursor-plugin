@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (2026-12-06) — beta
+
+- New section "Impact report at the end of a task": after a design, implementation, assessment, or as-built task that read this product's records, file one `ih_submit_impact_report` with the four sections and citations (`moved_the_needle` or `considered`, each with the revision read and a note), a stable `sessionKey`, and an `idempotencyKey`. Report the `IR-###` id. Gaps are commentary only.
+- Search earlier reports with `ih_search_impact_reports`; product search never returns them. Tool details are in the platform skill 1.4.0 `mcp.md`.
+- `skills/ideation-hub-system-design/SKILL.md` metadata version tracks this release.
+
 ## 0.6.0 (2026-12-05) — beta
 
 - New phase I and `references/as-built.md`: document the design of an existing system from its code. Records are tagged `as-built`, describe the existing stack as fact, link only requirements the code delivers, and report built behaviour with no requirement as a gap. IMPL records for existing code are filed as proposals; `design-elements.md` has an IMPL template.

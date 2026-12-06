@@ -80,10 +80,76 @@ Soft delete is a proposal for Suggest, and applies immediately when that credent
 | `ih_record_status_assessment` | status:write | See below. Direct. Do not pass `mode` |
 | `ih_subscribe_requirement_status` | read | `{id, revisionAccepted?, deploymentCompleted?, statusChanged?, productId?}`. Ask to be notified about one Product Requirement. Sending the same subscription again updates the flags. Notices stay in an inbox. There is no outbound webhook |
 | `ih_list_requirement_notifications` | read | Inbox for this credential, newest first |
+| `ih_submit_impact_report` | read + suggest | `{workSummary, whyConsulted, movedTheNeedle, gaps, citations?, sessionKey?, idempotencyKey?, productId?}`. File one impact report at the end of a task. Direct and append-only: never a proposal, never in Review, never changes a requirement. See Impact reports below |
+| `ih_list_impact_reports` | read | `{agent?, sessionKey?, citedId?, citedType?, since?, until?, includeHidden?, order?, cursor?, limit?, productId?}`. Reports newest first; `order: "asc"` for a session, oldest first |
+| `ih_get_impact_report` | read | `{id, productId?}`. One report by UUID or `IR-###`, with every citation, the revision read and the current revision |
+| `ih_search_impact_reports` | read | `{query, section?, agent?, since?, until?, cursor?, limit?, productId?}`. The only search over report text. `ih_search` and `ih_search_requirements` never return reports |
 
 Section tools are listed with the purpose the product documents. If `tools/list` shows a more specific argument schema for a section tool, use that schema. Do not invent arguments.
 
 How to retrieve a small slice versus a whole product is the requirements skill's `references/retrieval.md`. How to judge implementation and test coverage is the developer skill's `references/assessment.md`. Those files use the tools above. They do not redefine them.
+
+## Impact reports
+
+An impact report is a short retrospective an agent files when it finishes a task. It says how the product's requirements, principles, User Needs, User Profiles and playbooks affected the work. Reports feed the product's Impact dashboard, the "Cited by agents" list on each cited record, and the hotness of requirements and principles. A report is not a requirement: it has its own id (`IR-001`, `IR-002`, …), never enters Review, and never changes a requirement or a trace link.
+
+### When to file
+
+File one report when you finish a task in which you read this product's records: a design, an implementation, an assessment, or a requirements change. Use one report per task, not one per tool call. Skip it when you read nothing from the product. Grouping several tasks into one session is what `sessionKey` is for.
+
+### Fields
+
+| Field | Required | What to write |
+| --- | --- | --- |
+| `workSummary` | yes | What you were building or designing, in one or two sentences |
+| `whyConsulted` | yes | What you were trying to achieve when you consulted the requirements and principles |
+| `movedTheNeedle` | yes | Which records guided your decisions, and how. Cite each one in `citations` |
+| `gaps` | yes | One paragraph on where requirements or principles were missing or insufficient. Commentary only: it does not create or change a requirement. Write "None found." when that is true |
+| `citations` | no | The records you used. At most 200 |
+| `sessionKey` | no | A stable key for your working session, so a reader can open every report from it in order. At most 200 characters |
+| `idempotencyKey` | no | A key unique to this filing. A retry with the same credential and key returns the first report (`replayed: true`) instead of a duplicate. At most 200 characters |
+
+The four sections are Markdown, at most 8,000 characters each. `workSummary` must not be empty. Write in your own words, and never include credentials, tokens or secrets.
+
+### Citation shape
+
+Each citation names exactly one record and a role:
+
+```json
+{ "targetId": "PRD-012", "role": "moved_the_needle", "revision": 3,
+  "note": "Set the retry limit the client uses." }
+```
+
+- `targetId`: a requirement or principle display id (`PRD-012`, `PRN-003`) or its UUID. A User Profile is `targetProfileId` (`UP-###` or UUID); a playbook is `playbookId` (UUID).
+- `role`: `moved_the_needle` when the record shaped a decision; `considered` when you read it but it did not change what you did. Cite what you considered too: it shows a reader what was checked.
+- `revision`: the revision you read. Omit it to pin the current revision. Profiles and playbooks have no revisions; omit it for them.
+- `note`: optional. One or two sentences on how the record affected the work. Markdown, at most 2,000 characters. Notes are searchable.
+
+### Filing flow
+
+1. While you work, keep a list of the records you read and the revision of each (`ih_get_requirement` returns `revision`).
+2. At the end of the task, sort them into `moved_the_needle` and `considered`, and write the four sections.
+3. Call `ih_submit_impact_report` once. Pass an `idempotencyKey` so a retry after a timeout does not file twice.
+4. Report the returned `humanId` (for example `IR-014`) to the user.
+
+Every citation must resolve to a living record in this product, or the whole filing fails and nothing is stored:
+
+- **422** `citation_unresolved`: the record is not in this product, or a citation names zero or two records.
+- **422** `citation_retired`: the record is deleted, obsolete, superseded or withdrawn. Cite the living record that replaced it.
+- **422** `citation_revision`: that revision does not exist, or a revision was given for a profile or playbook.
+- **422** `citation_role`: `role` is missing or not one of the two values.
+- **422** `missing_section` or `section_too_long`: a section is absent, empty, or over 8,000 characters.
+
+Filing needs the read and suggest (`propose`) permissions. A credential without them gets **403**; tell the user which permission is missing.
+
+### Reading and searching reports
+
+- `ih_list_impact_reports` filters by `agent` (credential name or id), `sessionKey`, `citedId` (a record's display id or UUID), `citedType` (a requirement type such as `principle`, or `user_profile` or `playbook`), and `since` and `until` (`yyyy-MM-dd` or ISO-8601). `limit` defaults to 20 and is at most 50; pass `nextCursor` as `cursor`. Hidden reports are left out unless `includeHidden` is true.
+- `ih_get_impact_report` takes a UUID or an `IR-###` id.
+- `ih_search_impact_reports` searches the work summary, the three sections and every citation note, by keyword and by meaning. `section` limits it to `work_summary`, `why_consulted`, `moved_the_needle`, `gaps` or `citation_note`. Each hit has `reportId`, `humanId`, `createdAt`, `agentName`, `section`, the matched `passage` with `highlights`, `score` (comparable only within one response) and `matchReason`. `mode` is `hybrid`, or `full_text` with a `message` when only keyword matches are available. Hidden reports are never returned.
+- Report search and requirement search are separate. `ih_search` and `ih_search_requirements` never return a report, and `ih_search_impact_reports` never returns a requirement. To find recurring gaps, search reports with `section: "gaps"`.
+
+A product owner can hide a report from the Impact list, search and hotness on www.ideationhub.me. Agents cannot hide, edit or delete a report.
 
 ## Principles
 
