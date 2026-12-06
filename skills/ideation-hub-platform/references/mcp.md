@@ -136,6 +136,23 @@ Conflicts recorded for this product and the tenant. Read. `unresolved` true retu
 
 Mark two principles as conflicting, or record which one takes priority. `principleA` and `principleB` are human ids or uuids. They are stored in uuid order, so A,B and B,A are the same pair. `priorityPrincipleId` is optional and must be one of the pair. `reason` is required when a priority is set. `mode` defaults to `suggest`. `suggest` or `propose` files one Review proposal with `targetType` `principle_conflict`. Accept applies it. `mode` `edit` writes the row when this product is in `editDirectlyProductIds` or the credential has edit scope, and is **403** without that grant. A second live mark of the same pair is **409**.
 
+When two principles conflict, decide which one wins as follows:
+
+1. An already-recorded conflict priority (product or tenant) for the pair still decides that pair.
+2. When both principles carry a principle priority, the higher value wins. Principle priority is 1 to 5, with no zero. Show the number with its label (for example `5 - Essential`):
+
+| Value | Label |
+| --- | --- |
+| 5 | Essential (always applies) |
+| 4 | Strong |
+| 3 | Standard (the normal default) |
+| 2 | Preferred |
+| 1 | Optional |
+
+3. If both have the same principle priority, or if one or both do not carry one, do not resolve it automatically. Ask the user who is acting (normally the product owner) which principle should win, then record that choice for the product with `ih_propose_principle_conflict`, passing `priorityPrincipleId` and a reason.
+
+Principle priority arrives with the principle priority feature. Until then, treat principles as not carrying one and use step 3.
+
 ## Playbooks
 
 A playbook is a named group of principles on one product. Membership is not adoption: `ih_propose_principle_adoption` still adopts or stops one principle at a time, and those calls do not change a playbook. Create and add accept a pending (`unapproved`) principle in this product. The playbook list shows that principle only after it is accepted, with no second playbook proposal. Agent credentials are typically propose-only, so pass `mode` `suggest` (the default).

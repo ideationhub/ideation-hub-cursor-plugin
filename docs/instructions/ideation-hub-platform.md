@@ -10,7 +10,7 @@ description: Shared Ideation Hub reference for record types, trace links, revisi
 license: MIT
 compatibility: Reference files only. No scripts. The Model Context Protocol server is https://api.ideationhub.me/api/mcp.
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
   author: Ideation Hub
 ---
 
@@ -29,7 +29,7 @@ Credential setup for a person is in `references/credentials.md`. The secret is n
 
 The developer and requirements skills reach these files at `../ideation-hub-platform/references/` from their own folders, so keep the skill folders side by side. The Ideation Hub plugin ships all three that way.
 
-Current: 1.3.0 (2026-12-05) — Allowed link pairs are a table in `references/schema.md`, and `GET /api/v0/link-pairs` is the authority when they disagree. `parentId` writes `realized_by` or `checked_by` and must be an allowed pair. `references/mcp.md` notes what a passing bulk dry run returns, how pending links are stored, read, and accepted, and that `ih_list_applicable_principles` lists adopted principles only. 1.2.1 (2026-11-30) — A pending principle can be added to a playbook or used when creating one. List and get show it only once that principle is accepted. **422** `principle_not_in_product` remains for another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn. 1.2.0 (2026-11-29) — Playbooks (named groups of principles) are in `references/schema.md`. REST routes are in `references/rest-api.md`. MCP tools `ih_list_principle_playbooks` and `ih_propose_principle_playbook` are in `references/mcp.md`. Membership is not adoption. 1.1.0 (2026-11-27) — Principle (`PRN`) and the `respects` link are in `references/schema.md`. Applicable principles, product adoption, principle conflicts, and the tenant-admin adoption note are in `references/mcp.md`. Full history: `CHANGELOG.md`.
+Current: 1.3.1 (2026-12-06) — When two principles conflict, the higher principle priority wins if both carry one; equal or missing priorities are resolved by asking the user and recording the choice with `ih_propose_principle_conflict`. Display labels are in `references/mcp.md`. Principle priority arrives with the principle priority feature. 1.3.0 (2026-12-05) — Allowed link pairs are a table in `references/schema.md`, and `GET /api/v0/link-pairs` is the authority when they disagree. `parentId` writes `realized_by` or `checked_by` and must be an allowed pair. `references/mcp.md` notes what a passing bulk dry run returns, how pending links are stored, read, and accepted, and that `ih_list_applicable_principles` lists adopted principles only. 1.2.1 (2026-11-30) — A pending principle can be added to a playbook or used when creating one. List and get show it only once that principle is accepted. **422** `principle_not_in_product` remains for another type, another product, or a principle that is deleted, obsolete, superseded, or withdrawn. 1.2.0 (2026-11-29) — Playbooks (named groups of principles) are in `references/schema.md`. REST routes are in `references/rest-api.md`. MCP tools `ih_list_principle_playbooks` and `ih_propose_principle_playbook` are in `references/mcp.md`. Membership is not adoption. 1.1.0 (2026-11-27) — Principle (`PRN`) and the `respects` link are in `references/schema.md`. Applicable principles, product adoption, principle conflicts, and the tenant-admin adoption note are in `references/mcp.md`. Full history: `CHANGELOG.md`.
 
 # Source: references/credentials.md
 
@@ -196,6 +196,23 @@ Conflicts recorded for this product and the tenant. Read. `unresolved` true retu
 | `productId` | Granted product |
 
 Mark two principles as conflicting, or record which one takes priority. `principleA` and `principleB` are human ids or uuids. They are stored in uuid order, so A,B and B,A are the same pair. `priorityPrincipleId` is optional and must be one of the pair. `reason` is required when a priority is set. `mode` defaults to `suggest`. `suggest` or `propose` files one Review proposal with `targetType` `principle_conflict`. Accept applies it. `mode` `edit` writes the row when this product is in `editDirectlyProductIds` or the credential has edit scope, and is **403** without that grant. A second live mark of the same pair is **409**.
+
+When two principles conflict, decide which one wins as follows:
+
+1. An already-recorded conflict priority (product or tenant) for the pair still decides that pair.
+2. When both principles carry a principle priority, the higher value wins. Principle priority is 1 to 5, with no zero. Show the number with its label (for example `5 - Essential`):
+
+| Value | Label |
+| --- | --- |
+| 5 | Essential (always applies) |
+| 4 | Strong |
+| 3 | Standard (the normal default) |
+| 2 | Preferred |
+| 1 | Optional |
+
+3. If both have the same principle priority, or if one or both do not carry one, do not resolve it automatically. Ask the user who is acting (normally the product owner) which principle should win, then record that choice for the product with `ih_propose_principle_conflict`, passing `priorityPrincipleId` and a reason.
+
+Principle priority arrives with the principle priority feature. Until then, treat principles as not carrying one and use step 3.
 
 ## Playbooks
 
