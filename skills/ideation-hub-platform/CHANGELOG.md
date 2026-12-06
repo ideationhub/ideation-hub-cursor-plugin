@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 (2026-12-06)
+
+- `schema.md` states the identifier rule: every record, profile and playbook has an unchanging UUID, names, titles and labels are display text and never identifiers, and every relationship refers to UUIDs. A playbook is addressed by its UUID (`playbookId`), never by its name.
+
 ## 1.4.0 (2026-12-06)
 
 - `mcp.md` documents agent impact reports: the four tools, when to file (once per task that read this product's records), the required sections (`workSummary`, `whyConsulted`, `movedTheNeedle`, `gaps`), optional `citations`, `sessionKey` and `idempotencyKey`, the citation shape (`targetId`, `targetProfileId` or `playbookId`; `role` `moved_the_needle` or `considered`; optional `revision` and `note`), the filing flow, and the 422 codes `citation_unresolved`, `citation_retired`, `citation_revision`, `citation_role`, `missing_section` and `section_too_long`.
