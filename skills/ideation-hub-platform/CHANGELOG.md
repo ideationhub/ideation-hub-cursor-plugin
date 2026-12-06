@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-12-06)
+
+- When two principles conflict, the higher principle priority wins if both carry one (1 to 5, no zero). Equal or missing priorities are not auto-resolved: ask the user who is acting (normally the product owner) and record the choice for the product with `ih_propose_principle_conflict`. An already-recorded conflict priority still decides that pair.
+- Display labels (shown as the number with its label, for example `5 - Essential`): 5 Essential (always applies), 4 Strong, 3 Standard (the normal default), 2 Preferred, 1 Optional.
+- Principle priority arrives with the principle priority feature; until then, treat principles as not carrying one.
+
 ## 1.3.0 (2026-12-05)
 
 - `schema.md` lists every allowed link pair as a table and names `GET /api/v0/link-pairs` as the authority. When this file and that list disagree, the list wins. The previous bullet list allowed pairs the server refused (Implementation → System Design or UX Design, Verification Test → designs, Unit Test → Component Design, Validation Test → Business Need).
