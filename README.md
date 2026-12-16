@@ -27,7 +27,7 @@ This repository is one plugin, **Ideation Hub** (`ideation-hub`, 2.0.21). It shi
 
 1. **`ideation-hub-platform`** (1.4.1) — the one description of the schema, REST API, and Model Context Protocol tools, plus how to create an agent credential. Both other skills read it.
 2. **`ideation-hub-requirements-agent`** (1.8.2) — authoring workflow and writing rubrics for Business Needs, User Needs, and Product Requirements.
-3. **`ideation-hub-developer`** (0.7.0 beta) — system design, implementation, and assessment. Before designing or implementing, it traces each Product Requirement up to its User Needs. Assessment of the current revision is unchanged (PRD-180, applying PRD-026, PRD-172, and PRD-179). `ideation-hub-system-design` is a deprecated alias that lives in `skills/ideation-hub-system-design`.
+3. **`ideation-hub-developer`** (0.7.1 beta) — system design, implementation, and assessment. Before designing or implementing, it traces each Product Requirement up to its User Needs. When you commit, push, or merge that work, it updates each requirement's development status, including the merge to main. Assessment of the current revision is unchanged (PRD-180, applying PRD-026, PRD-172, and PRD-179). `ideation-hub-system-design` is a deprecated alias that lives in `skills/ideation-hub-system-design`.
 
 The MCP server is `https://api.ideationhub.me/api/mcp`. Each skill folder has one source of truth in `skills/`; there are no second copies. The skills read each other by relative path, so they stay siblings. Version 2.0.0 replaced the earlier four-entry marketplace (separate platform, requirements, and developer plugins plus a compatibility bundle) with this single plugin. Skill names did not change.
 

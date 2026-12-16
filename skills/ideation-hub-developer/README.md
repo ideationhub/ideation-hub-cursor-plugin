@@ -1,4 +1,4 @@
-# Ideation Hub Developer skill (0.7.0 beta)
+# Ideation Hub Developer skill (0.7.1 beta)
 
 A portable Agent Skill that helps any coding agent do system design, implementation, and assessment of implementation and test coverage status for Product Requirements in [Ideation Hub](https://www.ideationhub.me). Before it designs or implements, it traces each Product Requirement up to its User Needs and shapes the work from who the user is and what they are trying to do. It reads the accepted requirements over MCP, proposes a proportionate design, iterates, validates coverage and traceability, implements when asked by following the codebase, and assesses each Product Requirement it is given.
 
@@ -61,12 +61,13 @@ Ask for a design, an implementation, a review, a handoff, or an assessment, nami
 - "Review the design for PRD section Billing."
 - "Hand the search design to a coding agent."
 - "Assess whether PRD-030 and PRD-091 are implemented and covered by tests."
+- "Commit and merge the PRD-030 work to main." That request updates the development status of the requirements in the change, including the merge to main.
 
 The agent always files design changes as proposals (`mode: "suggest"`) unless you explicitly ask it to write directly, never changes an accepted design without your confirmation, and never edits requirements itself. When the code and a Product Requirement disagree, it reports the difference.
 
 ## Status
 
-0.7.0 is a beta. The conventions (tags, record templates, link patterns) may change before 1.0 as real designs are recorded. See `NOTES.md` for known gaps. The previous name, `ideation-hub-system-design`, remains as a deprecated alias.
+0.7.1 is a beta. The conventions (tags, record templates, link patterns) may change before 1.0 as real designs are recorded. See `NOTES.md` for known gaps. The previous name, `ideation-hub-system-design`, remains as a deprecated alias.
 
 ## Licence
 
