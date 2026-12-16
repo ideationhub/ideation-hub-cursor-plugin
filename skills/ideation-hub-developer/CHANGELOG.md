@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 (2026-12-15) — beta
+
+- When the user asks you to commit, push, or merge work that implements Product Requirements, update each of those requirements' development status before you finish. Record `implementation_complete` if it is not already recorded, `pushed_to_git` when the branch is pushed, `merged_to_main` when the change merges to main, and a status assessment of the current revision. The skill description loads this skill for that request. If the hub is not connected, say which requirements were not updated. Do not invent another way to write the status.
+- `skills/ideation-hub-system-design/SKILL.md` metadata version tracks this release.
+
 ## 0.7.0 (2026-12-06) — beta
 
 - New section "Impact report at the end of a task": after a design, implementation, assessment, or as-built task that read this product's records, file one `ih_submit_impact_report` with the four sections and citations (`moved_the_needle` or `considered`, each with the revision read and a note), a stable `sessionKey`, and an `idempotencyKey`. Report the `IR-###` id. Gaps are commentary only.

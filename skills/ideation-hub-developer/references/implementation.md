@@ -43,11 +43,23 @@ The Product Requirement says what the product must do. This is how you build it.
 
 ## Record development status
 
-For each in-scope Product Requirement you implement, update its development status with direct writes. Do not invent a phase name. Pass `evidenceUrl` (the pull request or deploy URL) when you have one. If a call returns 403, tell the user which permission is missing and continue. Never work around it.
+For each in-scope Product Requirement you implement, update its development status with direct writes. Do not invent a phase name. Pass `evidenceUrl` (the pull request or commit URL) when you have one. If the hub is not connected, or a call returns 403, tell the user which requirements were not updated and which permission or connection failed. Do not invent another way to write the status. If the connection returns in the same turn, record the events then.
 
 1. When you start implementing a requirement, call `ih_record_development_phase_event` with `phase: "implementation_started"`. When the implementation for that requirement is finished, record `phase: "implementation_complete"`. It needs `delivery:write`.
-2. When the pull request merges, record `phase: "merged_to_main"`. When production deployment completes, record `phase: "deploy_completed"`. You may also record `tests_passing`, `pushed_to_git`, and `deploy_started` at those moments. Events are append-only; the same phase may appear more than once.
-3. After shipping, record a status assessment of the current revision with `ih_record_status_assessment` as `assessment.md` describes. It needs `status:write` and cannot change a title, body, or trace link.
+2. When you commit, push, or merge that work, follow [When you commit, push, or merge](#when-you-commit-push-or-merge).
+3. When production deployment completes, record `phase: "deploy_completed"`. You may also record `tests_passing` and `deploy_started` at those moments. Events are append-only; the same phase may appear more than once.
+4. After the work is committed or merged, record a status assessment of the current revision with `ih_record_status_assessment` as `assessment.md` describes. It needs `status:write` and cannot change a title, body, or trace link.
+
+## When you commit, push, or merge
+
+When the user asks you to commit, push, or merge work that implements Product Requirements, update the development status of each Product Requirement in that change before you finish. A commit, push, or merge request is the prompt. Do not wait to be asked to update status.
+
+Identify the requirements from the ones you implemented in this conversation, from IDs cited in the change, or from the commit message. Update only those. Do not update unrelated requirements.
+
+1. When the commit is created, if the implementation is finished and `implementation_complete` was not recorded for this work, record it.
+2. When the branch is pushed, record `phase: "pushed_to_git"`. Pass `evidenceUrl` as the pull request URL when you have it.
+3. When that change merges to main, record `phase: "merged_to_main"` with `evidenceUrl` set to the pull request URL.
+4. Record a status assessment of the current revision with `ih_record_status_assessment` as `assessment.md` describes. Pass `evidenceUrl` as the pull request or commit URL. Set `implementationCompleteness` to `fully_implemented` or `partially_implemented`. Set `testCoverage` as `assessment.md` describes.
 
 ## When not to implement
 
