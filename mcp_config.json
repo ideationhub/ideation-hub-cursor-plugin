@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "ideation-hub": {
+      "url": "https://api.ideationhub.me/api/mcp",
+      "headers": {
+        "X-IH-Client-Id": "${IH_CLIENT_ID}",
+        "X-IH-Client-Secret": "${IH_CLIENT_SECRET}"
+      },
+      "variables": [
+        {
+          "name": "IH_CLIENT_ID",
+          "title": "Agent Client ID",
+          "description": "Your Ideation Hub Agent Client ID (created under Settings > Agents).",
+          "link": "https://www.ideationhub.me/settings/agents"
+        },
+        {
+          "name": "IH_CLIENT_SECRET",
+          "title": "Agent Client Secret",
+          "description": "Your Ideation Hub Agent Client Secret (shown once when creating the Agent Credential).",
+          "link": "https://www.ideationhub.me/settings/agents"
+        }
+      ]
+    }
+  }
+}
